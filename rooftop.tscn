@@ -1,0 +1,500 @@
+[gd_scene format=3 uid="uid://ceq6nthhiu82d"]
+
+[ext_resource type="Script" uid="uid://dg7ljbob3vk5" path="res://player.gd" id="1_cnv2h"]
+[ext_resource type="Script" uid="uid://tapikmoud026" path="res://touch_screen_button_5.gd" id="3_cgq6l"]
+[ext_resource type="Script" uid="uid://cmlf4fohes7kc" path="res://joystick.gd" id="3_v1w1w"]
+[ext_resource type="Script" uid="uid://c0o34pxklnr7l" path="res://cigarette_pack.gd" id="4_cigarette"]
+[ext_resource type="Script" uid="uid://birjqfsatpnh5" path="res://waist_bag.gd" id="5_waist_bag"]
+[ext_resource type="Script" uid="uid://bqbgpymok7fu0" path="res://inspectable_object.gd" id="6_inspectable"]
+[ext_resource type="Script" uid="uid://dj30x1teel7ik" path="res://pickup_item.gd" id="7_pickup"]
+[ext_resource type="Script" uid="uid://disa7fm08yh3e" path="res://bag_item_slot.gd" id="8_bag_slot"]
+[ext_resource type="PackedScene" uid="uid://pvifuun23ufw" path="res://asia_building/asia-building/source/build_001/build_001.fbx" id="9_hd6es"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_g7b7a"]
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g7b7a"]
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g7b7a"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bag"]
+albedo_color = Color(0.16, 0.075, 0.035, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_bag"]
+material = SubResource("StandardMaterial3D_bag")
+size = Vector3(0.65, 0.38, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bag_flap"]
+albedo_color = Color(0.075, 0.03, 0.018, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_bag_flap"]
+material = SubResource("StandardMaterial3D_bag_flap")
+size = Vector3(0.67, 0.12, 0.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bag"]
+size = Vector3(0.72, 0.38, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cigarettes"]
+albedo_color = Color(0.55, 0.035, 0.025, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_cigarettes"]
+material = SubResource("StandardMaterial3D_cigarettes")
+size = Vector3(0.55, 0.85, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cigarettes"]
+size = Vector3(0.55, 0.85, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lighter"]
+albedo_color = Color(0.92, 0.42, 0.06, 1)
+metallic = 0.15
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_lighter"]
+material = SubResource("StandardMaterial3D_lighter")
+size = Vector3(0.2, 0.36, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lighter"]
+size = Vector3(0.2, 0.36, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gyc6d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gyc6d"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_table"]
+albedo_color = Color(0.18, 0.16, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_table"]
+material = SubResource("StandardMaterial3D_table")
+size = Vector3(1.2, 0.9, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_table"]
+size = Vector3(1.2, 0.9, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_note"]
+albedo_color = Color(0.72, 0.69, 0.58, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_note"]
+material = SubResource("StandardMaterial3D_note")
+size = Vector3(0.72, 0.5, 0.035)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_note"]
+size = Vector3(0.72, 0.5, 0.06)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g7b7a"]
+size = Vector2(140, 140)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cgq6l"]
+bg_color = Color(0, 0, 0, 0.13725491)
+corner_radius_top_left = 70
+corner_radius_top_right = 70
+corner_radius_bottom_right = 70
+corner_radius_bottom_left = 70
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g7b7a"]
+bg_color = Color(0, 0, 0, 0.13725491)
+corner_radius_top_left = 110
+corner_radius_top_right = 110
+corner_radius_bottom_right = 110
+corner_radius_bottom_left = 110
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bpo87"]
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_text_window"]
+bg_color = Color(0.035, 0.03, 0.04, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.08, 0.08, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_hd6es"]
+data = PackedVector3Array(1.0862, 1.6587, -2.0990999, 1.0643, 1.6587, -2.0597, 1.0381, 1.6587, -2.0990999, 1.0862, 1.6587, -2.0990999, 1.1050999, 1.6587, -2.0990999, 1.0643, 1.6587, -2.0597, 1.1050999, 1.6587, -2.0990999, 1.1050999, 1.6587, -2.0597, 1.0643, 1.6587, -2.0597, 1.0643, 1.6587, -2.0597, 1.1050999, 1.6587, -2.0597, 1.1042, 1.6590999, -1.56, 1.1042, 1.6590999, -1.56, 1.0602, 1.6592, -1.5353999, 1.0643, 1.6587, -2.0597, 1.033, 1.6595, -1.4886, 1.0602, 1.6592, -1.5353999, 1.1042, 1.6590999, -1.56, 0.85889995, 1.6595, -1.5353, 1.0602, 1.6592, -1.5353999, 1.033, 1.6595, -1.4886, 1.033, 1.6595, -1.4886, 0.85889995, 1.6595, -1.4886, 0.85889995, 1.6595, -1.5353, 0.81579995, 1.6595, -1.5353, 0.85889995, 1.6595, -1.5353, 0.85889995, 1.6595, -1.4886, 0.85889995, 1.6595, -1.4886, 0.81579995, 1.6595, -1.4886, 0.81579995, 1.6595, -1.5353, 0.81579995, 1.6595, -1.5353, 0.81579995, 1.6595, -1.4886, 0.29999998, 1.6595, -1.4886, 0.29999998, 1.6595, -1.4886, 0.2999, 1.6595, -1.5351, 0.81579995, 1.6595, -1.5353, 0.2999, 1.6595, -1.5351, 0.29999998, 1.6595, -1.4886, -0.4331, 1.6595, -1.4886, -0.4331, 1.6595, -1.4886, -0.456, 1.6595, -1.5349, 0.2999, 1.6595, -1.5351, -0.5051, 1.6595, -1.5594, -0.456, 1.6595, -1.5349, -0.4331, 1.6595, -1.4886, -0.4569, 1.6595, -2.0592, -0.456, 1.6595, -1.5349, -0.5051, 1.6595, -1.5594, -0.5051, 1.6595, -1.5594, -0.5043, 1.6595, -2.0592, -0.4569, 1.6595, -2.0592, -0.4569, 1.6595, -2.0592, -0.5043, 1.6595, -2.0592, -0.5043, 1.6595, -2.0971, -0.5043, 1.6595, -2.0971, -0.457, 1.6595, -2.0972, -0.4569, 1.6595, -2.0592, -0.457, 1.6595, -2.0972, -0.5043, 1.6595, -2.0971, -0.5043, 1.6595, -2.2993999, -0.5043, 1.6595, -2.2993999, -0.4574, 1.6595, -2.2995, -0.457, 1.6595, -2.0972, -0.4574, 1.6595, -2.2995, -0.5043, 1.6595, -2.2993999, -0.5043, 1.6595, -2.3388, -0.5043, 1.6595, -2.3388, -0.4574, 1.6595, -2.3388, -0.4574, 1.6595, -2.2995, -0.4574, 1.6595, -2.3388, -0.5043, 1.6595, -2.3388, -0.5051, 1.6595, -2.8392, -0.5051, 1.6595, -2.8392, -0.4583, 1.6595, -2.8690999, -0.4574, 1.6595, -2.3388, -0.5051, 1.6595, -2.8392, -0.4357, 1.6595, -2.9111, -0.4583, 1.6595, -2.8690999, 0.2974, 1.6595, -2.8692, -0.4583, 1.6595, -2.8690999, -0.4357, 1.6595, -2.9111, -0.4357, 1.6595, -2.9111, 0.29729998, 1.6595, -2.9111, 0.2974, 1.6595, -2.8692, 0.2974, 1.6595, -2.8692, 0.29729998, 1.6595, -2.9111, 0.81579995, 1.6595, -2.9111, 0.81579995, 1.6595, -2.9111, 0.81579995, 1.6595, -2.8693, 0.2974, 1.6595, -2.8692, 0.85889995, 1.6595, -2.8693, 0.81579995, 1.6595, -2.8693, 0.81579995, 1.6595, -2.9111, 0.81579995, 1.6595, -2.9111, 0.85889995, 1.6595, -2.9111, 0.85889995, 1.6595, -2.8693, 0.85889995, 1.6595, -2.8693, 0.85889995, 1.6595, -2.9111, 1.0303999, 1.6595, -2.9111, 1.0303999, 1.6595, -2.9111, 1.0579, 1.6592, -2.8695998, 0.85889995, 1.6595, -2.8693, 1.1042, 1.6590999, -2.8397, 1.0579, 1.6592, -2.8695998, 1.0303999, 1.6595, -2.9111, 1.0641, 1.6587, -2.3393, 1.0579, 1.6592, -2.8695998, 1.1042, 1.6590999, -2.8397, 1.1042, 1.6590999, -2.8397, 1.1050999, 1.6587, -2.3393, 1.0641, 1.6587, -2.3393, 1.0862, 1.6587, -2.3014, 1.0641, 1.6587, -2.3393, 1.1050999, 1.6587, -2.3393, 1.0862, 1.6587, -2.3014, 1.1050999, 1.6587, -2.3393, 1.1050999, 1.6587, -2.3014, 1.0862, 1.6587, -2.3014, 1.0381, 1.6587, -2.3014, 1.0641, 1.6587, -2.3393, 0.85889995, 1.6589999, -2.3392, 1.0641, 1.6587, -2.3393, 1.0381, 1.6587, -2.3014, 0.85889995, 1.6589999, -2.3392, 1.0381, 1.6587, -2.3014, 0.8976, 1.6587, -2.3014, 0.85889995, 1.6589999, -2.3392, 0.8976, 1.6587, -2.3014, 0.85889995, 1.6588, -2.3013, 0.85889995, 1.6588, -2.3013, 0.8976, 1.6587, -2.3014, 0.8976, 1.6587, -2.0990999, 0.8976, 1.6587, -2.0990999, 0.85889995, 1.6588, -2.099, 0.85889995, 1.6588, -2.3013, 0.85889995, 1.6589999, -2.0595999, 0.85889995, 1.6588, -2.099, 0.8976, 1.6587, -2.0990999, 1.0643, 1.6587, -2.0597, 0.85889995, 1.6589999, -2.0595999, 0.8976, 1.6587, -2.0990999, 1.0643, 1.6587, -2.0597, 0.8976, 1.6587, -2.0990999, 1.0381, 1.6587, -2.0990999, -0.4569, 1.5462999, -2.0592, -0.457, 1.5462999, -2.0972, 0.2988, 1.5462999, -2.0983, 0.29839998, 1.5462999, -2.3007, 0.2988, 1.5462999, -2.0983, -0.457, 1.5462999, -2.0972, -0.457, 1.5462999, -2.0972, -0.4574, 1.5462999, -2.2995, 0.29839998, 1.5462999, -2.3007, 0.2988, 1.5462999, -2.0983, 0.29889998, 1.5462999, -2.0595, -0.4569, 1.5462999, -2.0592, -0.456, 1.5462999, -1.5349, -0.4569, 1.5462999, -2.0592, 0.29889998, 1.5462999, -2.0595, 0.29889998, 1.5462999, -2.0595, 0.2999, 1.5462999, -1.5351, -0.456, 1.5462999, -1.5349, 0.2983, 1.5462999, -2.3391, 0.29839998, 1.5462999, -2.3007, -0.4574, 1.5462999, -2.2995, 0.29889998, 1.5462999, -2.0595, 0.2988, 1.5462999, -2.0983, 0.81579995, 1.5454999, -2.0987, 0.81579995, 1.5454999, -2.0987, 0.2988, 1.5462999, -2.0983, 0.29839998, 1.5462999, -2.3007, 0.2999, 1.5462999, -1.5351, 0.29889998, 1.5462999, -2.0595, 0.81579995, 1.5457, -2.0593998, 0.81579995, 1.5454999, -2.0987, 0.81579995, 1.5457, -2.0593998, 0.29889998, 1.5462999, -2.0595, 0.81579995, 1.5457, -2.0593998, 0.81579995, 1.5461999, -1.5352, 0.2999, 1.5462999, -1.5351, -0.4574, 1.5462999, -2.2995, -0.4574, 1.5462999, -2.3388, 0.2983, 1.5462999, -2.3391, 0.81579995, 1.5457, -2.0593998, 0.81579995, 1.5454999, -2.0987, 0.85889995, 1.5454999, -2.0987, 0.81579995, 1.5461999, -1.5352, 0.81579995, 1.5457, -2.0593998, 0.85889995, 1.5457, -2.0593, 0.85889995, 1.5454999, -2.0987, 0.85889995, 1.5457, -2.0593, 0.81579995, 1.5457, -2.0593998, 0.85889995, 1.5457, -2.0593, 0.85889995, 1.5461999, -1.5352, 0.81579995, 1.5461999, -1.5352, 1.0601, 1.5459, -1.5353, 0.85889995, 1.5461999, -1.5352, 0.85889995, 1.5457, -2.0593, 0.85889995, 1.5457, -2.0593, 1.0641999, 1.5453999, -2.0595999, 1.0601, 1.5459, -1.5353, 0.85889995, 1.5454999, -2.0987, 0.81579995, 1.5454999, -2.0987, 0.81579995, 1.5454999, -2.3014998, 0.29839998, 1.5462999, -2.3007, 0.81579995, 1.5454999, -2.3014998, 0.81579995, 1.5454999, -2.0987, 0.81579995, 1.5454999, -2.3014998, 0.29839998, 1.5462999, -2.3007, 0.2983, 1.5462999, -2.3391, 0.81579995, 1.5454999, -2.3014998, 0.85889995, 1.5454999, -2.3016, 0.85889995, 1.5454999, -2.0987, 0.85889995, 1.5454999, -2.3016, 0.81579995, 1.5454999, -2.3014998, 0.81579995, 1.5457, -2.3395, 0.2983, 1.5462999, -2.3391, 0.81579995, 1.5457, -2.3395, 0.81579995, 1.5454999, -2.3014998, 0.81579995, 1.5457, -2.3395, 0.85889995, 1.5457, -2.3395998, 0.85889995, 1.5454999, -2.3016, 0.81579995, 1.5461999, -2.8694, 0.81579995, 1.5457, -2.3395, 0.2983, 1.5462999, -2.3391, 0.85889995, 1.5457, -2.3395998, 0.81579995, 1.5457, -2.3395, 0.81579995, 1.5461999, -2.8694, 0.2983, 1.5462999, -2.3391, 0.2974, 1.5462999, -2.8692, 0.81579995, 1.5461999, -2.8694, 0.2974, 1.5462999, -2.8692, 0.2983, 1.5462999, -2.3391, -0.4574, 1.5462999, -2.3388, -0.4574, 1.5462999, -2.3388, -0.4583, 1.5462999, -2.8690999, 0.2974, 1.5462999, -2.8692, 0.81579995, 1.5461999, -2.8694, 0.85889995, 1.5461999, -2.8694, 0.85889995, 1.5457, -2.3395998, 0.85889995, 1.5457, -2.3395998, 0.85889995, 1.5461999, -2.8694, 1.0576999, 1.5459, -2.8697, 1.0576999, 1.5459, -2.8697, 1.064, 1.5453999, -2.3394, 0.85889995, 1.5457, -2.3395998, -0.4569, 1.5462999, -2.0592, -0.4569, 1.6595, -2.0592, -0.457, 1.6595, -2.0972, -0.4569, 1.6595, -2.0592, -0.4569, 1.5462999, -2.0592, -0.456, 1.5462999, -1.5349, -0.456, 1.5462999, -1.5349, -0.456, 1.6595, -1.5349, -0.4569, 1.6595, -2.0592, -0.457, 1.6595, -2.0972, -0.457, 1.5462999, -2.0972, -0.4569, 1.5462999, -2.0592, -0.457, 1.5462999, -2.0972, -0.457, 1.6595, -2.0972, -0.4574, 1.6595, -2.2995, -0.4574, 1.6595, -2.2995, -0.4574, 1.5462999, -2.2995, -0.457, 1.5462999, -2.0972, -0.4574, 1.5462999, -2.3388, -0.4574, 1.5462999, -2.2995, -0.4574, 1.6595, -2.2995, -0.4574, 1.6595, -2.2995, -0.4574, 1.6595, -2.3388, -0.4574, 1.5462999, -2.3388, -0.4583, 1.5462999, -2.8690999, -0.4574, 1.5462999, -2.3388, -0.4574, 1.6595, -2.3388, -0.4574, 1.6595, -2.3388, -0.4583, 1.6595, -2.8690999, -0.4583, 1.5462999, -2.8690999, 0.2999, 1.5462999, -1.5351, 0.2999, 1.6595, -1.5351, -0.456, 1.6595, -1.5349, -0.456, 1.6595, -1.5349, -0.456, 1.5462999, -1.5349, 0.2999, 1.5462999, -1.5351, 0.2999, 1.6595, -1.5351, 0.2999, 1.5462999, -1.5351, 0.81579995, 1.5461999, -1.5352, 0.81579995, 1.5461999, -1.5352, 0.81579995, 1.6595, -1.5353, 0.2999, 1.6595, -1.5351, 0.85889995, 1.6595, -1.5353, 0.81579995, 1.6595, -1.5353, 0.81579995, 1.5461999, -1.5352, 0.81579995, 1.5461999, -1.5352, 0.85889995, 1.5461999, -1.5352, 0.85889995, 1.6595, -1.5353, 1.0602, 1.6592, -1.5353999, 0.85889995, 1.6595, -1.5353, 0.85889995, 1.5461999, -1.5352, 0.85889995, 1.5461999, -1.5352, 1.0601, 1.5459, -1.5353, 1.0602, 1.6592, -1.5353999, 0.85889995, 1.5457, -2.0593, 0.85889995, 1.5454999, -2.0987, 0.85889995, 1.6588, -2.099, 0.85889995, 1.6588, -2.099, 0.85889995, 1.6589999, -2.0595999, 0.85889995, 1.5457, -2.0593, 0.85889995, 1.6588, -2.3013, 0.85889995, 1.6588, -2.099, 0.85889995, 1.5454999, -2.0987, 0.85889995, 1.5454999, -2.0987, 0.85889995, 1.5454999, -2.3016, 0.85889995, 1.6588, -2.3013, 0.85889995, 1.6588, -2.3013, 0.85889995, 1.5454999, -2.3016, 0.85889995, 1.5457, -2.3395998, 0.85889995, 1.5457, -2.3395998, 0.85889995, 1.6589999, -2.3392, 0.85889995, 1.6588, -2.3013, 0.2974, 1.5462999, -2.8692, -0.4583, 1.5462999, -2.8690999, -0.4583, 1.6595, -2.8690999, -0.4583, 1.6595, -2.8690999, 0.2974, 1.6595, -2.8692, 0.2974, 1.5462999, -2.8692, 0.81579995, 1.5461999, -2.8694, 0.2974, 1.5462999, -2.8692, 0.2974, 1.6595, -2.8692, 0.2974, 1.6595, -2.8692, 0.81579995, 1.6595, -2.8693, 0.81579995, 1.5461999, -2.8694, 0.81579995, 1.5461999, -2.8694, 0.81579995, 1.6595, -2.8693, 0.85889995, 1.6595, -2.8693, 0.85889995, 1.6595, -2.8693, 0.85889995, 1.5461999, -2.8694, 0.81579995, 1.5461999, -2.8694, 0.85889995, 1.5461999, -2.8694, 0.85889995, 1.6595, -2.8693, 1.0579, 1.6592, -2.8695998, 1.0579, 1.6592, -2.8695998, 1.0576999, 1.5459, -2.8697, 0.85889995, 1.5461999, -2.8694, 1.064, 1.5453999, -2.3394, 1.0576999, 1.5459, -2.8697, 1.0579, 1.6592, -2.8695998, 1.0579, 1.6592, -2.8695998, 1.0641, 1.6587, -2.3393, 1.064, 1.5453999, -2.3394, 0.85889995, 1.5457, -2.3395998, 1.064, 1.5453999, -2.3394, 1.0641, 1.6587, -2.3393, 1.0641, 1.6587, -2.3393, 0.85889995, 1.6589999, -2.3392, 0.85889995, 1.5457, -2.3395998, 1.0641999, 1.5453999, -2.0595999, 1.0643, 1.6587, -2.0597, 1.0602, 1.6592, -1.5353999, 1.0602, 1.6592, -1.5353999, 1.0601, 1.5459, -1.5353, 1.0641999, 1.5453999, -2.0595999, 0.85889995, 1.5457, -2.0593, 0.85889995, 1.6589999, -2.0595999, 1.0643, 1.6587, -2.0597, 1.0643, 1.6587, -2.0597, 1.0641999, 1.5453999, -2.0595999, 0.85889995, 1.5457, -2.0593, -0.5043, 1.4825, -2.0971, -0.5043, 1.6595, -2.0971, -0.5043, 1.6595, -2.0592, -0.5043, 1.6595, -2.0971, -0.5043, 1.4825, -2.0971, -0.5043, 1.4825, -2.2993999, -0.5043, 1.6595, -2.0592, -0.5043, 1.4825, -2.0592, -0.5043, 1.4825, -2.0971, -0.5043, 1.4825, -2.0592, -0.5043, 1.6595, -2.0592, -0.5051, 1.6595, -1.5594, -0.5051, 1.6595, -1.5594, -0.5051, 1.4825, -1.5594, -0.5043, 1.4825, -2.0592, -0.5043, 1.4825, -2.2993999, -0.5043, 1.6595, -2.2993999, -0.5043, 1.6595, -2.0971, -0.5043, 1.6595, -2.2993999, -0.5043, 1.4825, -2.2993999, -0.5043, 1.4825, -2.3388, -0.5043, 1.4825, -2.3388, -0.5043, 1.6595, -2.3388, -0.5043, 1.6595, -2.2993999, -0.5051, 1.6595, -2.8392, -0.5043, 1.6595, -2.3388, -0.5043, 1.4825, -2.3388, -0.5043, 1.4825, -2.3388, -0.5051, 1.4825, -2.8392, -0.5051, 1.6595, -2.8392, 0.29729998, 1.6595, -2.9111, 0.29729998, 1.4825, -2.9111998, 0.81579995, 1.4825, -2.9113, -0.4357, 1.4825, -2.9111, 0.29729998, 1.4825, -2.9111998, 0.29729998, 1.6595, -2.9111, 0.29729998, 1.6595, -2.9111, -0.4357, 1.6595, -2.9111, -0.4357, 1.4825, -2.9111, 0.81579995, 1.4825, -2.9113, 0.81579995, 1.6595, -2.9111, 0.29729998, 1.6595, -2.9111, 0.81579995, 1.6595, -2.9111, 0.81579995, 1.4825, -2.9113, 0.85889995, 1.4825, -2.9117, 0.85889995, 1.4825, -2.9117, 0.85889995, 1.6595, -2.9111, 0.81579995, 1.6595, -2.9111, 1.0303999, 1.6595, -2.9111, 0.85889995, 1.6595, -2.9111, 0.85889995, 1.4825, -2.9117, 0.85889995, 1.4825, -2.9117, 1.0309, 1.4825, -2.9126, 1.0303999, 1.6595, -2.9111, -0.5051, 1.4825, -2.8392, -0.4357, 1.4825, -2.9111, -0.4357, 1.6595, -2.9111, -0.4357, 1.6595, -2.9111, -0.5051, 1.6595, -2.8392, -0.5051, 1.4825, -2.8392, -0.5051, 1.4825, -1.5594, -0.5051, 1.6595, -1.5594, -0.4331, 1.6595, -1.4886, -0.4331, 1.6595, -1.4886, -0.4331, 1.4825, -1.4886, -0.5051, 1.4825, -1.5594, -0.4331, 1.6595, -1.4886, 0.29999998, 1.6595, -1.4886, 0.29999998, 1.4825, -1.4885, 0.29999998, 1.4825, -1.4885, -0.4331, 1.4825, -1.4886, -0.4331, 1.6595, -1.4886, 0.81579995, 1.4825, -1.4884, 0.29999998, 1.4825, -1.4885, 0.29999998, 1.6595, -1.4886, 0.29999998, 1.6595, -1.4886, 0.81579995, 1.6595, -1.4886, 0.81579995, 1.4825, -1.4884, 0.85889995, 1.4825, -1.4880999, 0.81579995, 1.4825, -1.4884, 0.81579995, 1.6595, -1.4886, 0.81579995, 1.6595, -1.4886, 0.85889995, 1.6595, -1.4886, 0.85889995, 1.4825, -1.4880999, 0.85889995, 1.4825, -1.4880999, 0.85889995, 1.6595, -1.4886, 1.033, 1.6595, -1.4886, 1.033, 1.6595, -1.4886, 1.0332999, 1.4825, -1.4873999, 0.85889995, 1.4825, -1.4880999, 1.0332999, 1.4825, -1.4873999, 1.033, 1.6595, -1.4886, 1.1042, 1.6590999, -1.56, 1.1042, 1.6590999, -1.56, 1.1041, 1.482, -1.559, 1.0332999, 1.4825, -1.4873999, 1.1042, 1.6590999, -1.56, 1.1050999, 1.6587, -2.0597, 1.1047, 1.4815999, -2.0597, 1.1047, 1.4815999, -2.0597, 1.1041, 1.482, -1.559, 1.1042, 1.6590999, -1.56, 1.1050999, 1.4815999, -2.099, 1.1047, 1.4815999, -2.0597, 1.1050999, 1.6587, -2.0597, 1.1050999, 1.6587, -2.0597, 1.1050999, 1.6587, -2.0990999, 1.1050999, 1.4815999, -2.099, 1.1050999, 1.4815999, -2.099, 1.1050999, 1.6587, -2.0990999, 1.0862, 1.6587, -2.0990999, 1.0862, 1.6587, -2.0990999, 1.0862, 1.4815999, -2.0988998, 1.1050999, 1.4815999, -2.099, 1.0381, 1.4815999, -2.0986, 1.0862, 1.4815999, -2.0988998, 1.0862, 1.6587, -2.0990999, 1.0862, 1.6587, -2.0990999, 1.0381, 1.6587, -2.0990999, 1.0381, 1.4815999, -2.0986, 1.0381, 1.4815999, -2.0986, 1.0381, 1.6587, -2.0990999, 0.8976, 1.6587, -2.0990999, 0.8976, 1.6587, -2.0990999, 0.89739996, 1.4815999, -2.0987, 1.0381, 1.4815999, -2.0986, 0.89739996, 1.4815999, -2.0987, 0.8976, 1.6587, -2.0990999, 0.8976, 1.6587, -2.3014, 0.8976, 1.6587, -2.3014, 0.89739996, 1.4815999, -2.3019, 0.89739996, 1.4815999, -2.0987, 1.0381, 1.4815999, -2.302, 0.89739996, 1.4815999, -2.3019, 0.8976, 1.6587, -2.3014, 0.8976, 1.6587, -2.3014, 1.0381, 1.6587, -2.3014, 1.0381, 1.4815999, -2.302, 1.0381, 1.4815999, -2.302, 1.0381, 1.6587, -2.3014, 1.0862, 1.6587, -2.3014, 1.0862, 1.6587, -2.3014, 1.0862, 1.4815999, -2.3016, 1.0381, 1.4815999, -2.302, 1.1050999, 1.4815999, -2.3014998, 1.0862, 1.4815999, -2.3016, 1.0862, 1.6587, -2.3014, 1.0862, 1.6587, -2.3014, 1.1050999, 1.6587, -2.3014, 1.1050999, 1.4815999, -2.3014998, 1.1050999, 1.4815999, -2.3014998, 1.1050999, 1.6587, -2.3014, 1.1050999, 1.6587, -2.3393, 1.1050999, 1.6587, -2.3393, 1.1047, 1.4815999, -2.3393, 1.1050999, 1.4815999, -2.3014998, 1.1047, 1.4815999, -2.3393, 1.1050999, 1.6587, -2.3393, 1.1042, 1.6590999, -2.8397, 1.1042, 1.6590999, -2.8397, 1.1043, 1.482, -2.8409, 1.1047, 1.4815999, -2.3393, 1.0309, 1.4825, -2.9126, 1.1043, 1.482, -2.8409, 1.1042, 1.6590999, -2.8397, 1.1042, 1.6590999, -2.8397, 1.0303999, 1.6595, -2.9111, 1.0309, 1.4825, -2.9126)
+backface_collision = true
+
+[node name="Rooftop" type="Node3D" unique_id=677760444]
+
+[node name="floormesh" type="MeshInstance3D" parent="." unique_id=415734765]
+mesh = SubResource("BoxMesh_g7b7a")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1680481486]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=63882978]
+shape = SubResource("BoxShape3D_g7b7a")
+
+[node name="player" type="CharacterBody3D" parent="." unique_id=2077293607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.3, 2.19)
+script = ExtResource("1_cnv2h")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="player" unique_id=2066180162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.329622, 2.1895661)
+shape = SubResource("CapsuleShape3D_g7b7a")
+
+[node name="Camera3D" type="Camera3D" parent="player" unique_id=1893569262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+current = true
+
+[node name="InteractionRay" type="RayCast3D" parent="player/Camera3D" unique_id=271749630]
+target_position = Vector3(0, 0, -3)
+collide_with_areas = true
+
+[node name="BagCamera3D" type="Camera3D" parent="player" unique_id=736743659]
+transform = Transform3D(1, 0, 0, 0, 0.9800666, 0.19866933, 0, -0.19866933, 0.9800666, 0, 1.35, 0.35)
+fov = 55.0
+near = 0.03
+
+[node name="BagInteractionRay" type="RayCast3D" parent="player/BagCamera3D" unique_id=1212415342]
+target_position = Vector3(0, 0, -2)
+collide_with_areas = true
+
+[node name="WaistBag" type="Area3D" parent="player" unique_id=233425284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.45)
+script = ExtResource("5_waist_bag")
+
+[node name="BagMesh" type="MeshInstance3D" parent="player/WaistBag" unique_id=911378921]
+mesh = SubResource("BoxMesh_bag")
+
+[node name="FlapMesh" type="MeshInstance3D" parent="player/WaistBag" unique_id=527017118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.015)
+mesh = SubResource("BoxMesh_bag_flap")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="player/WaistBag" unique_id=1079448263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.02)
+shape = SubResource("BoxShape3D_bag")
+
+[node name="Contents" type="Node3D" parent="player/WaistBag" unique_id=1484404369]
+visible = false
+
+[node name="Cigarettes" type="Area3D" parent="player/WaistBag/Contents" unique_id=466340025]
+transform = Transform3D(0.38, 0, 0, 0, 0.38, 0, 0, 0, 0.38, -0.17, 0.42, -0.19)
+script = ExtResource("8_bag_slot")
+item_id = "cigarettes"
+fallback_name = "Сигареты"
+interaction_verb = "Выкурить"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="player/WaistBag/Contents/Cigarettes" unique_id=1405746501]
+mesh = SubResource("BoxMesh_cigarettes")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="player/WaistBag/Contents/Cigarettes" unique_id=1262340598]
+shape = SubResource("BoxShape3D_cigarettes")
+
+[node name="Lighter" type="Area3D" parent="player/WaistBag/Contents" unique_id=825263090]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0.17, 0.36, -0.19)
+script = ExtResource("8_bag_slot")
+item_id = "lighter"
+fallback_name = "Зажигалка"
+interaction_verb = "Осмотреть"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="player/WaistBag/Contents/Lighter" unique_id=1196046252]
+mesh = SubResource("BoxMesh_lighter")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="player/WaistBag/Contents/Lighter" unique_id=1883042656]
+shape = SubResource("BoxShape3D_lighter")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=614029479]
+transform = Transform3D(0.8660254, 0.43301272, -0.24999999, 0, 0.49999997, 0.86602545, 0.5, -0.75, 0.43301266, 0, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=804046087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -5)
+mesh = SubResource("BoxMesh_gyc6d")
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="." unique_id=526658586]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2" unique_id=568296313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -5)
+shape = SubResource("BoxShape3D_gyc6d")
+
+[node name="CigaretteTable" type="StaticBody3D" parent="." unique_id=2028161374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CigaretteTable" unique_id=1967939067]
+mesh = SubResource("BoxMesh_table")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CigaretteTable" unique_id=1585404968]
+shape = SubResource("BoxShape3D_table")
+
+[node name="CigarettePack" type="StaticBody3D" parent="." unique_id=569128720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.575, -2.3)
+script = ExtResource("4_cigarette")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CigarettePack" unique_id=1460674969]
+mesh = SubResource("BoxMesh_cigarettes")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CigarettePack" unique_id=815556961]
+shape = SubResource("BoxShape3D_cigarettes")
+
+[node name="NoteTable" type="StaticBody3D" parent="." unique_id=2040323378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.7, -2.3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NoteTable" unique_id=995646225]
+mesh = SubResource("BoxMesh_table")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NoteTable" unique_id=838320271]
+shape = SubResource("BoxShape3D_table")
+
+[node name="InspectableNote" type="StaticBody3D" parent="." unique_id=1017913350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.42, -2.25)
+script = ExtResource("6_inspectable")
+interaction_text = "Прочитать записку"
+object_title = "Смятая записка"
+description_text = "На лицевой стороне всего одна строка:
+«Если снова услышишь шум плёнки — не смотри вниз».
+---
+На обороте продавлена ещё одна фраза:
+«Ты уже находил эту записку»."
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="InspectableNote" unique_id=146282544]
+mesh = SubResource("BoxMesh_note")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InspectableNote" unique_id=337239389]
+shape = SubResource("BoxShape3D_note")
+
+[node name="Lighter" type="StaticBody3D" parent="." unique_id=138262286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.68, 1.33, -2.22)
+script = ExtResource("7_pickup")
+interaction_text = "Взять зажигалку"
+item_id = "lighter"
+item_name = "Зажигалка"
+item_description = "Дешёвая оранжевая зажигалка. Колёсико тугое, но газ ещё есть."
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Lighter" unique_id=79949684]
+mesh = SubResource("BoxMesh_lighter")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Lighter" unique_id=714435745]
+shape = SubResource("BoxShape3D_lighter")
+
+[node name="Mobilecontrols" type="CanvasLayer" parent="." unique_id=1077239065]
+
+[node name="JumpButton" type="TouchScreenButton" parent="Mobilecontrols" unique_id=565857977]
+position = Vector2(1091, 444)
+shape = SubResource("RectangleShape2D_g7b7a")
+action = "jump"
+script = ExtResource("3_cgq6l")
+
+[node name="JumpVisual" type="Panel" parent="Mobilecontrols/JumpButton" unique_id=1639826346]
+offset_left = -70.0
+offset_top = -70.0
+offset_right = 70.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cgq6l")
+
+[node name="jumpicon" type="Label" parent="Mobilecontrols/JumpButton/JumpVisual" unique_id=625083030]
+layout_mode = 0
+offset_right = 140.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 48
+text = "↑"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InteractButton" type="TouchScreenButton" parent="Mobilecontrols" unique_id=1858723023]
+position = Vector2(1091, 444)
+shape = SubResource("RectangleShape2D_g7b7a")
+action = "interact"
+script = ExtResource("3_cgq6l")
+margin_bottom = 230.0
+
+[node name="JumpVisual" type="Panel" parent="Mobilecontrols/InteractButton" unique_id=959652312]
+offset_left = -70.0
+offset_top = -70.0
+offset_right = 70.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cgq6l")
+
+[node name="jumpicon" type="Label" parent="Mobilecontrols/InteractButton/JumpVisual" unique_id=1879384946]
+layout_mode = 0
+offset_right = 140.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 48
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BagCloseButton" type="TouchScreenButton" parent="Mobilecontrols" unique_id=1848540381]
+visible = false
+position = Vector2(1091, 100)
+shape = SubResource("RectangleShape2D_g7b7a")
+action = "close_bag"
+script = ExtResource("3_cgq6l")
+margin_bottom = 400.0
+
+[node name="CloseVisual" type="Panel" parent="Mobilecontrols/BagCloseButton" unique_id=204146715]
+offset_left = -70.0
+offset_top = -70.0
+offset_right = 70.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cgq6l")
+
+[node name="CloseIcon" type="Label" parent="Mobilecontrols/BagCloseButton/CloseVisual" unique_id=1054482073]
+layout_mode = 0
+offset_right = 140.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 48
+text = "×"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crosshair" type="Label" parent="Mobilecontrols" unique_id=1445150204]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -24.0
+offset_right = 20.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 32
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UI" type="Control" parent="Mobilecontrols" unique_id=1189289397]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="joystick" type="Control" parent="Mobilecontrols/UI" unique_id=1964322578]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -298.0
+offset_right = 260.0
+offset_bottom = -78.0
+grow_vertical = 0
+script = ExtResource("3_v1w1w")
+
+[node name="base" type="Panel" parent="Mobilecontrols/UI/joystick" unique_id=2088724941]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 220.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="knob" type="Panel" parent="Mobilecontrols/UI/joystick" unique_id=1483117349]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 160.0
+offset_bottom = 160.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_bpo87")
+
+[node name="InteractionLabel" type="Label" parent="Mobilecontrols/UI" unique_id=1756202188]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 45.0
+offset_right = 300.0
+offset_bottom = 85.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MessageLabel" type="Label" parent="Mobilecontrols/UI" unique_id=1949104931]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 80.0
+offset_top = 40.0
+offset_right = -80.0
+offset_bottom = 118.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="TextWindow" type="PanelContainer" parent="Mobilecontrols/UI" unique_id=1418681776]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 1.0
+anchor_right = 0.94
+anchor_bottom = 1.0
+offset_top = -265.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_text_window")
+
+[node name="Margin" type="MarginContainer" parent="Mobilecontrols/UI/TextWindow" unique_id=1236681299]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Mobilecontrols/UI/TextWindow/Margin" unique_id=686463002]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Mobilecontrols/UI/TextWindow/Margin/VBox" unique_id=375868383]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Название предмета"
+
+[node name="Body" type="Label" parent="Mobilecontrols/UI/TextWindow/Margin/VBox" unique_id=559355131]
+custom_minimum_size = Vector2(0, 105)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Описание предмета"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="ContinueButton" type="Button" parent="Mobilecontrols/UI/TextWindow/Margin/VBox" unique_id=2094877963]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Далее"
+
+[node name="build_001" parent="." unique_id=2132548859 instance=ExtResource("9_hd6es")]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 1.1428194, 0.25000077, 2.169654)
+
+[node name="polySurface3488" parent="build_001/apartment_02_fine" parent_id_path=PackedInt32Array(2132548859, 1185213118) index="0" unique_id=814211560]
+visible = false
+
+[node name="RoofCollision" type="StaticBody3D" parent="build_001/apartment_02_fine" parent_id_path=PackedInt32Array(2132548859, 1185213118) index="3" unique_id=267838189]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="build_001/apartment_02_fine/RoofCollision" unique_id=669928716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 7.8231096e-08, 2.1998577)
+shape = SubResource("ConcavePolygonShape3D_hd6es")
+
+[editable path="build_001"]
