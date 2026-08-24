@@ -2,19 +2,18 @@ extends Area3D
 
 @export var closed_interaction_text: String = "Открыть поясную сумку"
 @export var opened_interaction_text: String = "Закрыть поясную сумку"
+@export_range(45.0, 120.0, 1.0) var open_angle_degrees: float = 82.0
 
-@onready var flap_mesh: MeshInstance3D = $FlapMesh
+@onready var flap_hinge: Node3D = $FlapHinge
 @onready var contents_root: Node3D = $Contents
 
 var is_open: bool = false
-var closed_flap_position: Vector3 = Vector3.ZERO
-var closed_flap_rotation: Vector3 = Vector3.ZERO
+var closed_hinge_rotation: Vector3 = Vector3.ZERO
 var animation_tween: Tween = null
 
 
 func _ready() -> void:
-	closed_flap_position = flap_mesh.position
-	closed_flap_rotation = flap_mesh.rotation
+	closed_hinge_rotation = flap_hinge.rotation
 	contents_root.hide()
 
 	for slot in contents_root.get_children():
@@ -64,16 +63,12 @@ func _animate_flap() -> void:
 	if animation_tween != null and animation_tween.is_valid():
 		animation_tween.kill()
 
-	var target_position: Vector3 = closed_flap_position
-	var target_rotation: Vector3 = closed_flap_rotation
-
+	var target_rotation: Vector3 = closed_hinge_rotation
 	if is_open:
-		target_position += Vector3(0.0, 0.17, 0.12)
-		target_rotation += Vector3(deg_to_rad(-95.0), 0.0, 0.0)
+		# Поворачиваем крышку вокруг заднего края, как настоящую петлю.
+		target_rotation.x -= deg_to_rad(open_angle_degrees)
 
 	animation_tween = create_tween()
-	animation_tween.set_parallel(true)
 	animation_tween.set_trans(Tween.TRANS_QUAD)
 	animation_tween.set_ease(Tween.EASE_OUT)
-	animation_tween.tween_property(flap_mesh, "position", target_position, 0.22)
-	animation_tween.tween_property(flap_mesh, "rotation", target_rotation, 0.22)
+	animation_tween.tween_property(flap_hinge, "rotation", target_rotation, 0.28)

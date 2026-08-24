@@ -3,12 +3,44 @@
 [ext_resource type="Script" uid="uid://dg7ljbob3vk5" path="res://player.gd" id="1_cnv2h"]
 [ext_resource type="Script" uid="uid://tapikmoud026" path="res://touch_screen_button_5.gd" id="3_cgq6l"]
 [ext_resource type="Script" uid="uid://cmlf4fohes7kc" path="res://joystick.gd" id="3_v1w1w"]
-[ext_resource type="Script" uid="uid://c0o34pxklnr7l" path="res://cigarette_pack.gd" id="4_cigarette"]
-[ext_resource type="Script" uid="uid://birjqfsatpnh5" path="res://waist_bag.gd" id="5_waist_bag"]
-[ext_resource type="Script" uid="uid://bqbgpymok7fu0" path="res://inspectable_object.gd" id="6_inspectable"]
-[ext_resource type="Script" uid="uid://dj30x1teel7ik" path="res://pickup_item.gd" id="7_pickup"]
-[ext_resource type="Script" uid="uid://disa7fm08yh3e" path="res://bag_item_slot.gd" id="8_bag_slot"]
 [ext_resource type="PackedScene" uid="uid://pvifuun23ufw" path="res://asia_building/asia-building/source/build_001/build_001.fbx" id="9_hd6es"]
+[ext_resource type="Script" uid="uid://dx5wtewirvhl" path="res://character_visual.gd" id="11_char_visual"]
+[ext_resource type="PackedScene" uid="uid://driy7d1evut75" path="res://models/player/Walking.fbx" id="12_player_model"]
+[ext_resource type="Script" uid="uid://dcdbyo1pcf3pa" path="res://roof_collision_builder.gd" id="13_roof_collision"]
+[ext_resource type="PackedScene" uid="uid://powoaiaq063j" path="res://chozo_ruins_skybox.glb" id="14_chozo_sky"]
+[ext_resource type="Script" uid="uid://b0j4iugcsjwcb" path="res://skybox_controller.gd" id="15_sky_ctrl"]
+[ext_resource type="Script" uid="uid://8l7mjyc57vxx" path="res://floor_note.gd" id="18_floor_note"]
+[ext_resource type="PackedScene" uid="uid://bcojqoe2fa5wu" path="res://models/girl/female_secretary.fbx" id="19_girl_model"]
+[ext_resource type="Script" uid="uid://6htxlnl37lst" path="res://girl_controller.gd" id="20_girl_controller"]
+[ext_resource type="Script" uid="uid://rcpkela8gyle" path="res://dialogue_ui.gd" id="21_dialogue_ui"]
+[ext_resource type="Script" uid="uid://bgwqi568yldmj" path="res://girl_animator.gd" id="22_girl_animator"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rooftop"]
+sky_top_color = Color(0.18, 0.2, 0.28, 1)
+sky_horizon_color = Color(0.42, 0.39, 0.42, 1)
+sky_curve = 0.22
+ground_bottom_color = Color(0.09, 0.095, 0.12, 1)
+ground_horizon_color = Color(0.28, 0.27, 0.3, 1)
+ground_curve = 0.18
+ground_energy_multiplier = 0.8
+sun_angle_max = 18.0
+sun_curve = 0.08
+
+[sub_resource type="Sky" id="Sky_rooftop"]
+sky_material = SubResource("ProceduralSkyMaterial_rooftop")
+
+[sub_resource type="Environment" id="Environment_rooftop"]
+background_mode = 2
+sky = SubResource("Sky_rooftop")
+ambient_light_source = 2
+ambient_light_color = Color(0.38, 0.42, 0.52, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.42
+fog_enabled = true
+fog_light_color = Color(0.34, 0.38, 0.48, 1)
+fog_light_energy = 0.5
+fog_density = 0.0022
+fog_sky_affect = 0.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_g7b7a"]
 size = Vector3(20, 0.5, 20)
@@ -17,74 +49,27 @@ size = Vector3(20, 0.5, 20)
 size = Vector3(20, 0.5, 20)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g7b7a"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bag"]
-albedo_color = Color(0.16, 0.075, 0.035, 1)
-roughness = 0.92
-
-[sub_resource type="BoxMesh" id="BoxMesh_bag"]
-material = SubResource("StandardMaterial3D_bag")
-size = Vector3(0.65, 0.38, 0.22)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bag_flap"]
-albedo_color = Color(0.075, 0.03, 0.018, 1)
-roughness = 0.88
-
-[sub_resource type="BoxMesh" id="BoxMesh_bag_flap"]
-material = SubResource("StandardMaterial3D_bag_flap")
-size = Vector3(0.67, 0.12, 0.24)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_bag"]
-size = Vector3(0.72, 0.38, 0.28)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cigarettes"]
-albedo_color = Color(0.55, 0.035, 0.025, 1)
-roughness = 0.65
-
-[sub_resource type="BoxMesh" id="BoxMesh_cigarettes"]
-material = SubResource("StandardMaterial3D_cigarettes")
-size = Vector3(0.55, 0.85, 0.18)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cigarettes"]
-size = Vector3(0.55, 0.85, 0.18)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lighter"]
-albedo_color = Color(0.92, 0.42, 0.06, 1)
-metallic = 0.15
-roughness = 0.5
-
-[sub_resource type="BoxMesh" id="BoxMesh_lighter"]
-material = SubResource("StandardMaterial3D_lighter")
-size = Vector3(0.2, 0.36, 0.1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_lighter"]
-size = Vector3(0.2, 0.36, 0.1)
+radius = 0.34
+height = 1.55
 
 [sub_resource type="BoxMesh" id="BoxMesh_gyc6d"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gyc6d"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_table"]
-albedo_color = Color(0.18, 0.16, 0.15, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_table"]
-material = SubResource("StandardMaterial3D_table")
-size = Vector3(1.2, 0.9, 0.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_table"]
-size = Vector3(1.2, 0.9, 0.8)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_note"]
-albedo_color = Color(0.72, 0.69, 0.58, 1)
+albedo_color = Color(0.72, 0.6, 0.34, 1)
 roughness = 0.95
 
 [sub_resource type="BoxMesh" id="BoxMesh_note"]
 material = SubResource("StandardMaterial3D_note")
-size = Vector3(0.72, 0.5, 0.035)
+size = Vector3(1.1, 0.035, 0.75)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_note"]
-size = Vector3(0.72, 0.5, 0.06)
+size = Vector3(1.1, 0.1, 0.75)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_girl"]
+radius = 0.28
+height = 1.42
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g7b7a"]
 size = Vector2(140, 140)
@@ -126,6 +111,14 @@ data = PackedVector3Array(1.0862, 1.6587, -2.0990999, 1.0643, 1.6587, -2.0597, 1
 backface_collision = true
 
 [node name="Rooftop" type="Node3D" unique_id=677760444]
+script = ExtResource("13_roof_collision")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1952557391]
+environment = SubResource("Environment_rooftop")
+
+[node name="ChozoSkybox" parent="." unique_id=513184655 instance=ExtResource("14_chozo_sky")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
+script = ExtResource("15_sky_ctrl")
 
 [node name="floormesh" type="MeshInstance3D" parent="." unique_id=415734765]
 mesh = SubResource("BoxMesh_g7b7a")
@@ -140,72 +133,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.3, 2.19)
 script = ExtResource("1_cnv2h")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="player" unique_id=2066180162]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.329622, 2.1895661)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
 shape = SubResource("CapsuleShape3D_g7b7a")
 
 [node name="Camera3D" type="Camera3D" parent="player" unique_id=1893569262]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, -0.08)
+cull_mask = 1
 current = true
 
 [node name="InteractionRay" type="RayCast3D" parent="player/Camera3D" unique_id=271749630]
 target_position = Vector3(0, 0, -3)
 collide_with_areas = true
 
-[node name="BagCamera3D" type="Camera3D" parent="player" unique_id=736743659]
-transform = Transform3D(1, 0, 0, 0, 0.9800666, 0.19866933, 0, -0.19866933, 0.9800666, 0, 1.35, 0.35)
-fov = 55.0
-near = 0.03
+[node name="CharacterVisual" type="Node3D" parent="player" unique_id=1138091588]
+transform = Transform3D(-0.68, 0, -5.9447487e-08, 0, 0.68, 0, 5.9447487e-08, 0, -0.68, 0, 0, 0.14)
+script = ExtResource("11_char_visual")
 
-[node name="BagInteractionRay" type="RayCast3D" parent="player/BagCamera3D" unique_id=1212415342]
-target_position = Vector3(0, 0, -2)
-collide_with_areas = true
-
-[node name="WaistBag" type="Area3D" parent="player" unique_id=233425284]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.45)
-script = ExtResource("5_waist_bag")
-
-[node name="BagMesh" type="MeshInstance3D" parent="player/WaistBag" unique_id=911378921]
-mesh = SubResource("BoxMesh_bag")
-
-[node name="FlapMesh" type="MeshInstance3D" parent="player/WaistBag" unique_id=527017118]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.015)
-mesh = SubResource("BoxMesh_bag_flap")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="player/WaistBag" unique_id=1079448263]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.02)
-shape = SubResource("BoxShape3D_bag")
-
-[node name="Contents" type="Node3D" parent="player/WaistBag" unique_id=1484404369]
-visible = false
-
-[node name="Cigarettes" type="Area3D" parent="player/WaistBag/Contents" unique_id=466340025]
-transform = Transform3D(0.38, 0, 0, 0, 0.38, 0, 0, 0, 0.38, -0.17, 0.42, -0.19)
-script = ExtResource("8_bag_slot")
-item_id = "cigarettes"
-fallback_name = "Сигареты"
-interaction_verb = "Выкурить"
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="player/WaistBag/Contents/Cigarettes" unique_id=1405746501]
-mesh = SubResource("BoxMesh_cigarettes")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="player/WaistBag/Contents/Cigarettes" unique_id=1262340598]
-shape = SubResource("BoxShape3D_cigarettes")
-
-[node name="Lighter" type="Area3D" parent="player/WaistBag/Contents" unique_id=825263090]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0.17, 0.36, -0.19)
-script = ExtResource("8_bag_slot")
-item_id = "lighter"
-fallback_name = "Зажигалка"
-interaction_verb = "Осмотреть"
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="player/WaistBag/Contents/Lighter" unique_id=1196046252]
-mesh = SubResource("BoxMesh_lighter")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="player/WaistBag/Contents/Lighter" unique_id=1883042656]
-shape = SubResource("BoxShape3D_lighter")
+[node name="Model" parent="player/CharacterVisual" unique_id=354951666 instance=ExtResource("12_player_model")]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=614029479]
 transform = Transform3D(0.8660254, 0.43301272, -0.24999999, 0, 0.49999997, 0.86602545, 0.5, -0.75, 0.43301266, 0, 0, 0)
+light_color = Color(1, 0.78, 0.58, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="CoolFillLight" type="DirectionalLight3D" parent="." unique_id=1275109100]
+transform = Transform3D(-0.7702313, -0.27740565, 0.5742734, 0, 0.90044713, 0.43496552, -0.6377647, 0.33502406, -0.69355255, 0, 0, 0)
+light_color = Color(0.42, 0.52, 0.82, 1)
+light_energy = 0.28
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=804046087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -5)
@@ -217,66 +172,51 @@ mesh = SubResource("BoxMesh_gyc6d")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -5)
 shape = SubResource("BoxShape3D_gyc6d")
 
-[node name="CigaretteTable" type="StaticBody3D" parent="." unique_id=2028161374]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.3)
+[node name="DevNote" type="Area3D" parent="." unique_id=825604272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 19.36, 1.05)
+script = ExtResource("18_floor_note")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="CigaretteTable" unique_id=1967939067]
-mesh = SubResource("BoxMesh_table")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CigaretteTable" unique_id=1585404968]
-shape = SubResource("BoxShape3D_table")
-
-[node name="CigarettePack" type="StaticBody3D" parent="." unique_id=569128720]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.575, -2.3)
-script = ExtResource("4_cigarette")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="CigarettePack" unique_id=1460674969]
-mesh = SubResource("BoxMesh_cigarettes")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CigarettePack" unique_id=815556961]
-shape = SubResource("BoxShape3D_cigarettes")
-
-[node name="NoteTable" type="StaticBody3D" parent="." unique_id=2040323378]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.7, -2.3)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NoteTable" unique_id=995646225]
-mesh = SubResource("BoxMesh_table")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NoteTable" unique_id=838320271]
-shape = SubResource("BoxShape3D_table")
-
-[node name="InspectableNote" type="StaticBody3D" parent="." unique_id=1017913350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.42, -2.25)
-script = ExtResource("6_inspectable")
-interaction_text = "Прочитать записку"
-object_title = "Смятая записка"
-description_text = "На лицевой стороне всего одна строка:
-«Если снова услышишь шум плёнки — не смотри вниз».
----
-На обороте продавлена ещё одна фраза:
-«Ты уже находил эту записку»."
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="InspectableNote" unique_id=146282544]
+[node name="Paper" type="MeshInstance3D" parent="DevNote" unique_id=660696245]
 mesh = SubResource("BoxMesh_note")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="InspectableNote" unique_id=337239389]
+[node name="PaperText" type="Label3D" parent="DevNote" unique_id=1235905325]
+transform = Transform3D(1, 0, 0, 0, 7.54979e-08, 1, 0, -1, 7.54979e-08, 0, 0.045, 0)
+pixel_size = 0.0022
+modulate = Color(0.1, 0.055, 0.035, 1)
+text = "тру чад дмитрий
+делает игру"
+font_size = 48
+outline_size = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DevNote" unique_id=204127862]
 shape = SubResource("BoxShape3D_note")
 
-[node name="Lighter" type="StaticBody3D" parent="." unique_id=138262286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.68, 1.33, -2.22)
-script = ExtResource("7_pickup")
-interaction_text = "Взять зажигалку"
-item_id = "lighter"
-item_name = "Зажигалка"
-item_description = "Дешёвая оранжевая зажигалка. Колёсико тугое, но газ ещё есть."
+[node name="Girl" type="CharacterBody3D" parent="." unique_id=881861799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 19.3, -2)
+script = ExtResource("20_girl_controller")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Lighter" unique_id=79949684]
-mesh = SubResource("BoxMesh_lighter")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Girl" unique_id=1056379411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
+shape = SubResource("CapsuleShape3D_girl")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Lighter" unique_id=714435745]
-shape = SubResource("BoxShape3D_lighter")
+[node name="Model" parent="Girl" unique_id=507128801 instance=ExtResource("19_girl_model")]
+transform = Transform3D(0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 0, 0, 0)
+
+[node name="Animator" type="Node" parent="Girl" unique_id=722785106]
+script = ExtResource("22_girl_animator")
 
 [node name="Mobilecontrols" type="CanvasLayer" parent="." unique_id=1077239065]
+layer = 10
+
+[node name="DialogueUI" type="Control" parent="Mobilecontrols" unique_id=870900462]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("21_dialogue_ui")
 
 [node name="JumpButton" type="TouchScreenButton" parent="Mobilecontrols" unique_id=565857977]
 position = Vector2(1091, 444)
@@ -322,31 +262,6 @@ offset_right = 140.0
 offset_bottom = 140.0
 theme_override_font_sizes/font_size = 48
 text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BagCloseButton" type="TouchScreenButton" parent="Mobilecontrols" unique_id=1848540381]
-visible = false
-position = Vector2(1091, 100)
-shape = SubResource("RectangleShape2D_g7b7a")
-action = "close_bag"
-script = ExtResource("3_cgq6l")
-margin_bottom = 400.0
-
-[node name="CloseVisual" type="Panel" parent="Mobilecontrols/BagCloseButton" unique_id=204146715]
-offset_left = -70.0
-offset_top = -70.0
-offset_right = 70.0
-offset_bottom = 70.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cgq6l")
-
-[node name="CloseIcon" type="Label" parent="Mobilecontrols/BagCloseButton/CloseVisual" unique_id=1054482073]
-layout_mode = 0
-offset_right = 140.0
-offset_bottom = 140.0
-theme_override_font_sizes/font_size = 48
-text = "×"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -488,10 +403,7 @@ text = "Далее"
 [node name="build_001" parent="." unique_id=2132548859 instance=ExtResource("9_hd6es")]
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 1.1428194, 0.25000077, 2.169654)
 
-[node name="polySurface3488" parent="build_001/apartment_02_fine" parent_id_path=PackedInt32Array(2132548859, 1185213118) index="0" unique_id=814211560]
-visible = false
-
-[node name="RoofCollision" type="StaticBody3D" parent="build_001/apartment_02_fine" parent_id_path=PackedInt32Array(2132548859, 1185213118) index="3" unique_id=267838189]
+[node name="RoofCollision" type="StaticBody3D" parent="build_001/apartment_02_fine" parent_id_path=PackedInt32Array(2132548859, 1571226646) index="3" unique_id=267838189]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="build_001/apartment_02_fine/RoofCollision" unique_id=669928716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 7.8231096e-08, 2.1998577)
