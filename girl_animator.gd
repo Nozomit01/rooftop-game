@@ -4,6 +4,10 @@ extends Node
 @export var head_turn_speed: float = 4.5
 @export_range(0.0, 75.0, 1.0) var max_head_yaw_degrees: float = 38.0
 @export var head_yaw_sign: float = 1.0
+@export var anxiety_head_reference: float = 8.0
+@export var boredom_head_reference: float = 6.0
+@export var apathy_head_reference: float = 12.0
+@export var anger_head_reference: float = 6.0
 
 var girl: Node3D = null
 var skeleton: Skeleton3D = null
@@ -12,8 +16,6 @@ var head_bone: int = -1
 var head_base_rotation: Quaternion = Quaternion.IDENTITY
 var current_head_yaw: float = 0.0
 
-var left_ik: SkeletonIK3D = null
-var right_ik: SkeletonIK3D = null
 
 
 func _ready() -> void:
@@ -28,6 +30,16 @@ func _process(delta: float) -> void:
 	if girl == null or skeleton == null or head_bone < 0:
 		return
 
+	var anxiety_value: float = float(girl.get("anxiety"))
+	var boredom_value: float = float(girl.get("boredom"))
+	var apathy_value: float = float(girl.get("apathy"))
+	var anger_value: float = float(girl.get("anger"))
+
+	var anxiety_factor: float = clampf(anxiety_value / maxf(anxiety_head_reference, 0.01), 0.0, 1.0)
+	var boredom_factor: float = clampf(boredom_value / maxf(boredom_head_reference, 0.01), 0.0, 1.0)
+	var apathy_factor: float = clampf(apathy_value / maxf(apathy_head_reference, 0.01), 0.0, 1.0)
+	var anger_factor: float = clampf(anger_value / maxf(anger_head_reference, 0.01), 0.0, 1.0)
+
 	var target_yaw: float = 0.0
 	var is_talking: bool = bool(girl.get("is_in_dialogue"))
 	var player_variant: Variant = girl.get("dialogue_player")
@@ -39,18 +51,39 @@ func _process(delta: float) -> void:
 			to_player_world.y = 0.0
 
 			if to_player_world.length_squared() > 0.001:
-				# У этого FBX визуальное направление модели противоположно
-				# стандартному -Z Node3D, поэтому используем +Z как "вперёд".
+				# Визуальный forward этой FBX-модели направлен по +Z.
 				var local_dir: Vector3 = girl.global_transform.basis.inverse() * to_player_world.normalized()
 				target_yaw = atan2(local_dir.x, local_dir.z) * head_yaw_sign
 
-				var max_yaw: float = deg_to_rad(max_head_yaw_degrees)
+				# Тревога/злость делают взгляд резче. Скука и апатия, наоборот,
+				# заставляют девушку хуже удерживать взгляд на герое.
+				var tracking_strength: float = 1.0
+				tracking_strength += anxiety_factor * 0.12
+				tracking_strength += anger_factor * 0.10
+				tracking_strength -= boredom_factor * 0.38
+				tracking_strength -= apathy_factor * 0.85
+				tracking_strength = clampf(tracking_strength, 0.05, 1.15)
+				target_yaw *= tracking_strength
+
+				var effective_yaw_degrees: float = max_head_yaw_degrees
+				effective_yaw_degrees += anxiety_factor * 5.0
+				effective_yaw_degrees -= boredom_factor * 8.0
+				effective_yaw_degrees -= apathy_factor * 14.0
+				effective_yaw_degrees = clampf(effective_yaw_degrees, 12.0, 46.0)
+
+				var max_yaw: float = deg_to_rad(effective_yaw_degrees)
 				target_yaw = clampf(target_yaw, -max_yaw, max_yaw)
+
+	var effective_turn_speed: float = head_turn_speed
+	effective_turn_speed *= 1.0 + anxiety_factor * 0.45 + anger_factor * 0.35
+	effective_turn_speed *= 1.0 - boredom_factor * 0.22
+	effective_turn_speed *= 1.0 - apathy_factor * 0.78
+	effective_turn_speed = maxf(effective_turn_speed, 0.35)
 
 	current_head_yaw = lerp_angle(
 		current_head_yaw,
 		target_yaw,
-		clampf(delta * head_turn_speed, 0.0, 1.0)
+		clampf(delta * effective_turn_speed, 0.0, 1.0)
 	)
 
 	var yaw_rotation: Quaternion = Quaternion(Vector3.UP, current_head_yaw)
@@ -155,7 +188,3 @@ func _setup_static_arm(
 	ik.target_node = ik.get_path_to(target)
 	ik.start()
 
-	if root_bone_name.ends_with(".L"):
-		left_ik = ik
-	else:
-		right_ik = ik

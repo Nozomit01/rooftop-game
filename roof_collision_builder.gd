@@ -113,11 +113,11 @@ func _add_exact_mesh_collision(mesh_node: MeshInstance3D) -> void:
 	if shape == null:
 		return
 
-	var body := StaticBody3D.new()
+	var body: StaticBody3D = StaticBody3D.new()
 	body.name = "%s_RuntimeCollision" % mesh_node.name
 	mesh_node.add_child(body)
 
-	var collision := CollisionShape3D.new()
+	var collision: CollisionShape3D = CollisionShape3D.new()
 	collision.name = "CollisionShape3D"
 	collision.shape = shape
 	body.add_child(collision)
@@ -143,7 +143,7 @@ func _build_precise_perimeter(collision: CollisionShape3D) -> bool:
 	if local_points.size() < 3:
 		return false
 
-	var world_points := PackedVector3Array()
+	var world_points: PackedVector3Array = PackedVector3Array()
 	var maximum_y: float = -INF
 	for local_point: Vector3 in local_points:
 		var world_point: Vector3 = collision.global_transform * local_point
@@ -238,7 +238,7 @@ func _create_boundary_segment(start: Vector3, finish: Vector3) -> bool:
 	if _perimeter_body == null:
 		return false
 
-	var flat_direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z)
+	var flat_direction: Vector3 = Vector3(finish.x - start.x, 0.0, finish.z - start.z)
 	var length: float = flat_direction.length()
 	if length < 0.08:
 		return false
@@ -248,10 +248,10 @@ func _create_boundary_segment(start: Vector3, finish: Vector3) -> bool:
 	var center_y: float = bottom_y + barrier_height * 0.5
 	var angle: float = -atan2(flat_direction.z, flat_direction.x)
 
-	var box := BoxShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
 	box.size = Vector3(length + boundary_overlap, barrier_height, barrier_thickness)
 
-	var shape_node := CollisionShape3D.new()
+	var shape_node: CollisionShape3D = CollisionShape3D.new()
 	shape_node.shape = box
 	shape_node.position = Vector3(midpoint.x, center_y, midpoint.z)
 	shape_node.rotation.y = angle
@@ -263,10 +263,10 @@ func _create_corner_guard(point: Vector3) -> void:
 	if _perimeter_body == null:
 		return
 
-	var box := BoxShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
 	box.size = Vector3(corner_guard_size, barrier_height, corner_guard_size)
 
-	var shape_node := CollisionShape3D.new()
+	var shape_node: CollisionShape3D = CollisionShape3D.new()
 	shape_node.shape = box
 	shape_node.position = Vector3(
 		point.x,
@@ -283,8 +283,8 @@ func _get_world_bounds_from_shape(collision: CollisionShape3D) -> Dictionary:
 		if points.is_empty():
 			return {}
 
-		var minimum := Vector3(INF, INF, INF)
-		var maximum := Vector3(-INF, -INF, -INF)
+		var minimum: Vector3 = Vector3(INF, INF, INF)
+		var maximum: Vector3 = Vector3(-INF, -INF, -INF)
 		for local_point: Vector3 in points:
 			var world_point: Vector3 = collision.global_transform * local_point
 			minimum = minimum.min(world_point)
@@ -309,8 +309,8 @@ func _get_world_bounds_from_mesh(mesh_node: MeshInstance3D) -> Dictionary:
 		p + s,
 	]
 
-	var minimum := Vector3(INF, INF, INF)
-	var maximum := Vector3(-INF, -INF, -INF)
+	var minimum: Vector3 = Vector3(INF, INF, INF)
+	var maximum: Vector3 = Vector3(-INF, -INF, -INF)
 	for corner: Vector3 in corners:
 		var world_point: Vector3 = mesh_node.global_transform * corner
 		minimum = minimum.min(world_point)
@@ -355,15 +355,15 @@ func _build_rectangle_fallback(minimum: Vector3, maximum: Vector3) -> void:
 
 
 func _create_world_barrier(node_name: String, world_position: Vector3, size: Vector3) -> void:
-	var body := StaticBody3D.new()
+	var body: StaticBody3D = StaticBody3D.new()
 	body.name = node_name
 	body.top_level = true
 	_generated_root.add_child(body)
 	body.global_position = world_position
 
-	var box := BoxShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
 	box.size = size
 
-	var collision := CollisionShape3D.new()
+	var collision: CollisionShape3D = CollisionShape3D.new()
 	collision.shape = box
 	body.add_child(collision)

@@ -42,19 +42,9 @@ fog_light_energy = 0.5
 fog_density = 0.0022
 fog_sky_affect = 0.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_g7b7a"]
-size = Vector3(20, 0.5, 20)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_g7b7a"]
-size = Vector3(20, 0.5, 20)
-
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g7b7a"]
 radius = 0.34
 height = 1.55
-
-[sub_resource type="BoxMesh" id="BoxMesh_gyc6d"]
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_gyc6d"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_note"]
 albedo_color = Color(0.72, 0.6, 0.34, 1)
@@ -120,14 +110,6 @@ environment = SubResource("Environment_rooftop")
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 script = ExtResource("15_sky_ctrl")
 
-[node name="floormesh" type="MeshInstance3D" parent="." unique_id=415734765]
-mesh = SubResource("BoxMesh_g7b7a")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1680481486]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=63882978]
-shape = SubResource("BoxShape3D_g7b7a")
-
 [node name="player" type="CharacterBody3D" parent="." unique_id=2077293607]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.3, 2.19)
 script = ExtResource("1_cnv2h")
@@ -161,16 +143,6 @@ shadow_enabled = true
 transform = Transform3D(-0.7702313, -0.27740565, 0.5742734, 0, 0.90044713, 0.43496552, -0.6377647, 0.33502406, -0.69355255, 0, 0, 0)
 light_color = Color(0.42, 0.52, 0.82, 1)
 light_energy = 0.28
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=804046087]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -5)
-mesh = SubResource("BoxMesh_gyc6d")
-
-[node name="StaticBody3D2" type="StaticBody3D" parent="." unique_id=526658586]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2" unique_id=568296313]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -5)
-shape = SubResource("BoxShape3D_gyc6d")
 
 [node name="DevNote" type="Area3D" parent="." unique_id=825604272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 19.36, 1.05)

@@ -12,15 +12,19 @@ extends CharacterBody3D
 @export var maximum_spawn_distance: float = 11.0
 
 @export_category("Behaviour")
-@export var turn_speed: float = 3.2
-@export var offscreen_move_delay: float = 1.0
+@export var offscreen_move_delay: float = 0.55
 @export var normal_reposition_min_time: float = 18.0
 @export var normal_reposition_max_time: float = 32.0
 @export var anxious_reposition_min_time: float = 10.0
 @export var anxious_reposition_max_time: float = 18.0
 @export var normal_edge_inset: float = 1.15
 @export var anxious_edge_inset: float = 0.72
+@export var apathy_slow_threshold: float = 6.0
 @export var apathy_freeze_threshold: float = 12.0
+@export var high_anxiety_threshold: float = 8.0
+@export var boredom_distance_threshold: float = 4.0
+@export var minimum_reposition_distance: float = 2.8
+@export var minimum_player_distance: float = 2.3
 
 @export_category("Visual")
 @export var texture_path: String = "res://models/girl/secretary_tex.png"
@@ -37,29 +41,25 @@ var first_conversation_finished: bool = false
 
 var dialogue_player: Node3D = null
 var is_in_dialogue: bool = false
-var edge_facing_yaw: float = 0.0
 
 var behavior_player: CharacterBody3D = null
 var behavior_camera: Camera3D = null
 var roof_minimum: Vector3 = Vector3.ZERO
 var roof_maximum: Vector3 = Vector3.ZERO
 var roof_floor_y: float = 0.0
+var roof_surface_triangles: Array[PackedVector3Array] = []
 var behavior_ready: bool = false
 var offscreen_time: float = 0.0
 var time_until_reposition: float = 24.0
 var reposition_requested: bool = false
-var current_spot_index: int = -1
 
 
 func _ready() -> void:
 	call_deferred("_prepare_visual")
 	call_deferred("_place_near_roof_edge")
-	set_process(true)
 
 
 func _process(delta: float) -> void:
-	# Тело не анимируется и не крутится за игроком.
-	# Здесь только логика смены места, причём исключительно вне кадра.
 	if not behavior_ready or behavior_player == null:
 		return
 	if is_in_dialogue:
@@ -74,20 +74,23 @@ func _process(delta: float) -> void:
 		if behavior_camera == null:
 			return
 
-	time_until_reposition -= delta
+	var movement_time_scale: float = 1.0
+	if apathy >= apathy_slow_threshold:
+		var apathy_range: float = maxf(apathy_freeze_threshold - apathy_slow_threshold, 0.01)
+		var apathy_slow_factor: float = clampf(
+			(apathy - apathy_slow_threshold) / apathy_range,
+			0.0,
+			1.0
+		)
+		movement_time_scale = lerpf(1.0, 0.25, apathy_slow_factor)
 
-	var head_point: Vector3 = global_position + Vector3(0.0, 1.15, 0.0)
-	var visible_to_camera: bool = (
-		not behavior_camera.is_position_behind(head_point)
-		and behavior_camera.is_position_in_frustum(head_point)
-	)
+	time_until_reposition -= delta * movement_time_scale
 
-	if visible_to_camera:
+	if _camera_is_looking_at_girl():
 		offscreen_time = 0.0
 		return
 
 	offscreen_time += delta
-
 	if offscreen_time < offscreen_move_delay:
 		return
 
@@ -95,7 +98,21 @@ func _process(delta: float) -> void:
 		if _reposition_offscreen():
 			reposition_requested = false
 			_reset_reposition_timer()
-		offscreen_time = 0.0
+			offscreen_time = 0.0
+
+
+func _camera_is_looking_at_girl() -> bool:
+	if behavior_camera == null:
+		return false
+
+	var head_point: Vector3 = global_position + Vector3(0.0, 1.10, 0.0)
+	var to_girl: Vector3 = head_point - behavior_camera.global_position
+	if to_girl.length_squared() < 0.001:
+		return true
+
+	var camera_forward: Vector3 = -behavior_camera.global_transform.basis.z
+	camera_forward = camera_forward.normalized()
+	return camera_forward.dot(to_girl.normalized()) > 0.35
 
 
 func get_interaction_text() -> String:
@@ -112,7 +129,6 @@ func on_dialogue_started(player_node: Node) -> void:
 	dialogue_player = player_node as Node3D
 
 
-
 func on_dialogue_ended() -> void:
 	is_in_dialogue = false
 	dialogue_player = null
@@ -121,7 +137,6 @@ func on_dialogue_ended() -> void:
 	# но только когда игрок реально отвернётся.
 	if smalltalk_topics > 0 or first_conversation_finished:
 		reposition_requested = true
-
 
 
 func get_available_dialogue_choices(_player: Node) -> Array[Dictionary]:
@@ -227,6 +242,55 @@ func get_available_dialogue_choices(_player: Node) -> Array[Dictionary]:
 			})
 
 	return choices
+
+
+func get_dialogue_choice_debug_effect(choice_id: String) -> Dictionary:
+	# DEV-описание должно совпадать с реальными _apply_state_change()
+	# в select_dialogue_choice(). Если баланс меняется, правим оба места.
+	match choice_id:
+		"intro_alone":
+			return {"anxiety": 1.5, "boredom": 0.5}
+
+		"intro_deja_vu":
+			return {"apathy": 1.5}
+
+		"recognition_face":
+			return {"boredom": 0.5}
+
+		"recognition_how_long":
+			return {"anxiety": 1.0}
+
+		"recognition_nervous":
+			return {"anxiety": 3.0, "anger": 1.0, "boredom": 0.5}
+
+		"small_view":
+			return {"anxiety": -0.5, "boredom": -0.5}
+
+		"small_roof":
+			return {"anxiety": 0.8}
+
+		"small_edge":
+			return {"anxiety": 4.0, "anger": 0.5}
+
+		"small_nervous":
+			return {"anxiety": 3.5, "anger": 1.2, "boredom": 0.8}
+
+		"small_silence":
+			# У редкой тихой ветки параметры не меняются.
+			if opened_with_silence and anxiety < 3.0 and boredom < 2.0:
+				return {"note": "редкая реплика, без изменения параметров"}
+			return {"anxiety": -0.3, "boredom": -0.3}
+
+	return {}
+
+
+func get_dialogue_debug_state() -> Dictionary:
+	return {
+		"anxiety": anxiety,
+		"anger": anger,
+		"boredom": boredom,
+		"apathy": apathy,
+	}
 
 
 func select_dialogue_choice(choice_id: String, _player: Node) -> Dictionary:
@@ -503,7 +567,6 @@ func _place_near_roof_edge() -> void:
 	behavior_camera = get_viewport().get_camera_3d()
 	roof_minimum = minimum
 	roof_maximum = maximum
-	roof_floor_y = maximum_y
 
 	var player_pos: Vector3 = player.global_position
 	var candidates: Array[Dictionary] = [
@@ -552,7 +615,7 @@ func _place_near_roof_edge() -> void:
 
 	var edge_point: Vector3 = best["edge"] as Vector3
 	var outward: Vector3 = best["outward"] as Vector3
-	var inward: Vector3 = (center - edge_point)
+	var inward: Vector3 = center - edge_point
 	inward.y = 0.0
 	if inward.length() < 0.01:
 		inward = -outward
@@ -560,7 +623,6 @@ func _place_near_roof_edge() -> void:
 		inward = inward.normalized()
 
 	var target: Vector3 = edge_point + inward * edge_inset
-
 	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		target + Vector3(0.0, 4.0, 0.0),
@@ -575,28 +637,68 @@ func _place_near_roof_edge() -> void:
 	else:
 		global_position = Vector3(target.x, player.global_position.y, target.z)
 
-	# Девушка смотрит наружу, вниз с края крыши.
+	roof_floor_y = global_position.y
+	_cache_roof_surface_triangles(faces, roof_collision.global_transform)
+
 	var look_target: Vector3 = global_position + outward * 4.0
 	look_target.y = global_position.y
 	look_at(look_target, Vector3.UP)
-	edge_facing_yaw = rotation.y
 
 	_placed = true
-	behavior_ready = true
+	behavior_ready = not roof_surface_triangles.is_empty()
+	if not behavior_ready:
+		push_warning("Не удалось закэшировать поверхность крыши: смена позиции девушки отключена")
 	_reset_reposition_timer()
 
 
+func _cache_roof_surface_triangles(
+	faces: PackedVector3Array,
+	shape_transform: Transform3D
+) -> void:
+	roof_surface_triangles.clear()
+
+	for index: int in range(0, faces.size(), 3):
+		if index + 2 >= faces.size():
+			break
+
+		var a: Vector3 = shape_transform * faces[index]
+		var b: Vector3 = shape_transform * faces[index + 1]
+		var c: Vector3 = shape_transform * faces[index + 2]
+		var normal: Vector3 = (b - a).cross(c - a).normalized()
+		var average_y: float = (a.y + b.y + c.y) / 3.0
+
+		if absf(normal.y) < 0.65:
+			continue
+		if absf(average_y - roof_floor_y) > 0.40:
+			continue
+
+		var triangle: PackedVector3Array = PackedVector3Array([a, b, c])
+		roof_surface_triangles.append(triangle)
+
+
 func _reset_reposition_timer() -> void:
+	var minimum_time: float = normal_reposition_min_time
+	var maximum_time: float = normal_reposition_max_time
+
 	if anxiety >= 6.0:
-		time_until_reposition = randf_range(
-			anxious_reposition_min_time,
-			anxious_reposition_max_time
+		minimum_time = anxious_reposition_min_time
+		maximum_time = anxious_reposition_max_time
+	elif boredom >= boredom_distance_threshold:
+		# Скука заставляет чаще менять место, но не так резко, как тревога.
+		minimum_time = 13.0
+		maximum_time = 22.0
+
+	if apathy >= apathy_slow_threshold:
+		var apathy_range: float = maxf(apathy_freeze_threshold - apathy_slow_threshold, 0.01)
+		var apathy_factor: float = clampf(
+			(apathy - apathy_slow_threshold) / apathy_range,
+			0.0,
+			1.0
 		)
-	else:
-		time_until_reposition = randf_range(
-			normal_reposition_min_time,
-			normal_reposition_max_time
-		)
+		minimum_time = lerpf(minimum_time, minimum_time * 3.0, apathy_factor)
+		maximum_time = lerpf(maximum_time, maximum_time * 3.0, apathy_factor)
+
+	time_until_reposition = randf_range(minimum_time, maximum_time)
 
 
 func _reposition_offscreen() -> bool:
@@ -607,15 +709,12 @@ func _reposition_offscreen() -> bool:
 	if spots.is_empty():
 		return false
 
-	var best_index: int = -1
+	var best_spot: Dictionary = {}
 	var best_score: float = -INF
 
-	for index: int in range(spots.size()):
-		if index == current_spot_index:
-			continue
-
-		var spot: Dictionary = spots[index]
-		if not bool(spot.get("valid", false)):
+	for spot: Dictionary in spots:
+		var is_edge_spot: bool = bool(spot.get("edge", false))
+		if anxiety >= high_anxiety_threshold and not is_edge_spot:
 			continue
 
 		var point: Vector3 = spot["position"] as Vector3
@@ -623,54 +722,56 @@ func _reposition_offscreen() -> bool:
 			point.x - global_position.x,
 			point.z - global_position.z
 		).length()
-
-		# Не прыгаем между почти одинаковыми точками.
-		if distance_from_current < 2.2:
+		if distance_from_current < minimum_reposition_distance:
 			continue
 
 		var distance_from_player: float = Vector2(
 			point.x - behavior_player.global_position.x,
 			point.z - behavior_player.global_position.z
 		).length()
+		if distance_from_player < minimum_player_distance:
+			continue
+
+		if not _position_is_clear(point):
+			continue
 
 		var score: float = randf_range(0.0, 2.0)
 
-		# При скуке хочется уйти дальше от героя.
-		score += distance_from_player * clampf(boredom / 8.0, 0.0, 1.5)
+		if boredom > 0.0:
+			var boredom_factor: float = clampf(boredom / 8.0, 0.0, 1.5)
+			score += distance_from_player * boredom_factor
+			if boredom >= boredom_distance_threshold and distance_from_player >= 6.0:
+				score += 4.0
+		else:
+			score -= absf(distance_from_player - 6.0) * 0.10
 
-		# При тревоге приоритет получают точки у края.
-		if anxiety >= 5.0 and bool(spot.get("edge", false)):
-			score += 8.0
-
-		# В спокойном состоянии не надо постоянно липнуть к краю.
-		if anxiety < 3.0 and bool(spot.get("edge", false)):
+		if anxiety >= 5.0 and is_edge_spot:
+			score += 9.0
+		elif anxiety < 3.0 and is_edge_spot:
 			score -= 1.5
 
 		if score > best_score:
 			best_score = score
-			best_index = index
+			best_spot = spot
 
-	if best_index < 0:
+	if best_spot.is_empty():
 		return false
 
-	var chosen: Dictionary = spots[best_index]
-	var target: Vector3 = chosen["position"] as Vector3
+	var target: Vector3 = best_spot["position"] as Vector3
 	global_position = target
-	current_spot_index = best_index
+	velocity = Vector3.ZERO
 
-	var facing: Vector3 = chosen.get("facing", Vector3.FORWARD) as Vector3
+	var facing: Vector3 = best_spot.get("facing", Vector3.FORWARD) as Vector3
 	if facing.length_squared() > 0.001:
 		var look_target: Vector3 = global_position + facing
 		look_target.y = global_position.y
 		look_at(look_target, Vector3.UP)
-		edge_facing_yaw = rotation.y
 
 	return true
 
 
 func _build_behavior_spots() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-
 	var width: float = roof_maximum.x - roof_minimum.x
 	var depth: float = roof_maximum.z - roof_minimum.z
 	if width <= 0.1 or depth <= 0.1:
@@ -678,80 +779,109 @@ func _build_behavior_spots() -> Array[Dictionary]:
 
 	var cx: float = (roof_minimum.x + roof_maximum.x) * 0.5
 	var cz: float = (roof_minimum.z + roof_maximum.z) * 0.5
-
-	var inset: float = anxious_edge_inset if anxiety >= 5.0 else normal_edge_inset
 	var center: Vector3 = Vector3(cx, roof_floor_y, cz)
+	var inset: float = anxious_edge_inset if anxiety >= 5.0 else normal_edge_inset
 
-	var raw: Array[Dictionary] = [
-		{
-			"position": Vector3(roof_minimum.x + inset, roof_floor_y, cz),
+	var raw: Array[Dictionary] = []
+
+	# Несколько точек вдоль каждого края. Это надёжнее двух случайных
+	# внутренних координат из старой версии.
+	for fraction: float in [0.28, 0.50, 0.72]:
+		raw.append({
+			"position": Vector3(roof_minimum.x + inset, roof_floor_y, roof_minimum.z + depth * fraction),
 			"facing": Vector3(-1.0, 0.0, 0.0),
 			"edge": true,
-		},
-		{
-			"position": Vector3(roof_maximum.x - inset, roof_floor_y, cz),
+		})
+		raw.append({
+			"position": Vector3(roof_maximum.x - inset, roof_floor_y, roof_minimum.z + depth * fraction),
 			"facing": Vector3(1.0, 0.0, 0.0),
 			"edge": true,
-		},
-		{
-			"position": Vector3(cx, roof_floor_y, roof_minimum.z + inset),
+		})
+		raw.append({
+			"position": Vector3(roof_minimum.x + width * fraction, roof_floor_y, roof_minimum.z + inset),
 			"facing": Vector3(0.0, 0.0, -1.0),
 			"edge": true,
-		},
-		{
-			"position": Vector3(cx, roof_floor_y, roof_maximum.z - inset),
+		})
+		raw.append({
+			"position": Vector3(roof_minimum.x + width * fraction, roof_floor_y, roof_maximum.z - inset),
 			"facing": Vector3(0.0, 0.0, 1.0),
 			"edge": true,
-		},
-		{
-			"position": Vector3(
-				roof_minimum.x + width * 0.24,
+		})
+
+	# Внутренние точки для спокойного состояния/скуки.
+	for fx: float in [0.22, 0.50, 0.78]:
+		for fz: float in [0.24, 0.50, 0.76]:
+			var inner: Vector3 = Vector3(
+				roof_minimum.x + width * fx,
 				roof_floor_y,
-				roof_minimum.z + depth * 0.30
-			),
-			"facing": (center - Vector3(
-				roof_minimum.x + width * 0.24,
-				roof_floor_y,
-				roof_minimum.z + depth * 0.30
-			)).normalized(),
-			"edge": false,
-		},
-		{
-			"position": Vector3(
-				roof_maximum.x - width * 0.22,
-				roof_floor_y,
-				roof_maximum.z - depth * 0.28
-			),
-			"facing": (center - Vector3(
-				roof_maximum.x - width * 0.22,
-				roof_floor_y,
-				roof_maximum.z - depth * 0.28
-			)).normalized(),
-			"edge": false,
-		},
-	]
+				roof_minimum.z + depth * fz
+			)
+			var inward_facing: Vector3 = center - inner
+			inward_facing.y = 0.0
+			raw.append({
+				"position": inner,
+				"facing": inward_facing.normalized(),
+				"edge": false,
+			})
 
 	for candidate: Dictionary in raw:
 		var candidate_position: Vector3 = candidate["position"] as Vector3
 		var grounded: Variant = _ground_roof_point(candidate_position)
 		if grounded is Vector3:
-			var grounded_position: Vector3 = grounded as Vector3
-			candidate["position"] = grounded_position
-			candidate["valid"] = true
-		else:
-			candidate["valid"] = false
-
-		result.append(candidate)
+			candidate["position"] = grounded as Vector3
+			result.append(candidate)
 
 	return result
 
 
 func _ground_roof_point(candidate: Vector3) -> Variant:
-	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var best_y: float = -INF
+	var found: bool = false
 
+	for triangle: PackedVector3Array in roof_surface_triangles:
+		if triangle.size() < 3:
+			continue
+
+		var a: Vector3 = triangle[0]
+		var b: Vector3 = triangle[1]
+		var c: Vector3 = triangle[2]
+		if not _point_in_triangle_xz(candidate, a, b, c):
+			continue
+
+		var average_y: float = (a.y + b.y + c.y) / 3.0
+		if not found or average_y > best_y:
+			best_y = average_y
+			found = true
+
+	if not found:
+		return null
+
+	return Vector3(candidate.x, best_y, candidate.z)
+
+
+func _point_in_triangle_xz(point: Vector3, a: Vector3, b: Vector3, c: Vector3) -> bool:
+	var p: Vector2 = Vector2(point.x, point.z)
+	var a2: Vector2 = Vector2(a.x, a.z)
+	var b2: Vector2 = Vector2(b.x, b.z)
+	var c2: Vector2 = Vector2(c.x, c.z)
+
+	var d1: float = _triangle_sign(p, a2, b2)
+	var d2: float = _triangle_sign(p, b2, c2)
+	var d3: float = _triangle_sign(p, c2, a2)
+	var has_negative: bool = d1 < -0.001 or d2 < -0.001 or d3 < -0.001
+	var has_positive: bool = d1 > 0.001 or d2 > 0.001 or d3 > 0.001
+	return not (has_negative and has_positive)
+
+
+func _triangle_sign(p1: Vector2, p2: Vector2, p3: Vector2) -> float:
+	return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y)
+
+
+func _position_is_clear(point: Vector3) -> bool:
+	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		candidate + Vector3(0.0, 3.5, 0.0),
-		candidate - Vector3(0.0, 4.0, 0.0)
+		point + Vector3(0.0, 0.12, 0.0),
+		point + Vector3(0.0, 1.75, 0.0)
 	)
 	query.collide_with_areas = false
 
@@ -760,15 +890,4 @@ func _ground_roof_point(candidate: Vector3) -> Variant:
 		exclude_list.append(behavior_player.get_rid())
 	query.exclude = exclude_list
 
-	var hit: Dictionary = space_state.intersect_ray(query)
-	if hit.is_empty():
-		return null
-
-	var hit_position: Vector3 = hit["position"] as Vector3
-
-	# Если луч попал на крышу оставшейся надстройки, а не на основной пол,
-	# такую точку не используем.
-	if absf(hit_position.y - roof_floor_y) > 0.35:
-		return null
-
-	return hit_position
+	return space_state.intersect_ray(query).is_empty()

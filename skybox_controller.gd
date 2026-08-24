@@ -24,13 +24,13 @@ func _prepare_materials() -> void:
 
 func _apply_recursive(node: Node) -> void:
 	if node is MeshInstance3D:
-		var mesh_instance := node as MeshInstance3D
+		var mesh_instance: MeshInstance3D = node as MeshInstance3D
 		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mesh_instance.mesh != null:
-			for surface_index in range(mesh_instance.mesh.get_surface_count()):
-				var material := mesh_instance.get_active_material(surface_index)
+			for surface_index: int in range(mesh_instance.mesh.get_surface_count()):
+				var material: Material = mesh_instance.get_active_material(surface_index)
 				if material is BaseMaterial3D:
-					var sky_material := (material as BaseMaterial3D).duplicate() as BaseMaterial3D
+					var sky_material: BaseMaterial3D = (material as BaseMaterial3D).duplicate() as BaseMaterial3D
 					sky_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 					sky_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 					sky_material.cull_mode = BaseMaterial3D.CULL_DISABLED

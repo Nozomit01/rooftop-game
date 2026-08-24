@@ -6,6 +6,9 @@ extends Control
 @export var maximum_response_time: float = 7.0
 @export var max_dialogue_distance: float = 4.5
 
+@export_category("Developer")
+@export var dev_mode_enabled: bool = true
+
 var player: CharacterBody3D = null
 var current_target: Node3D = null
 var dialogue_active: bool = false
@@ -17,6 +20,9 @@ var choice_box: VBoxContainer
 var choice_buttons: Array[Button] = []
 var speech_panel: PanelContainer
 var speech_label: Label
+var dev_toggle_button: Button
+var dev_state_panel: PanelContainer
+var dev_state_label: Label
 
 
 func _ready() -> void:
@@ -37,6 +43,44 @@ func _build_ui() -> void:
 	choice_box.add_theme_constant_override("separation", 8)
 	choice_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(choice_box)
+
+	dev_toggle_button = Button.new()
+	dev_toggle_button.name = "DevToggle"
+	dev_toggle_button.text = "DEV: ON" if dev_mode_enabled else "DEV: OFF"
+	dev_toggle_button.position = Vector2(18.0, 18.0)
+	dev_toggle_button.custom_minimum_size = Vector2(122.0, 46.0)
+	dev_toggle_button.add_theme_font_size_override("font_size", 18)
+	dev_toggle_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	dev_toggle_button.pressed.connect(_toggle_dev_mode)
+	add_child(dev_toggle_button)
+
+	dev_state_panel = PanelContainer.new()
+	dev_state_panel.name = "DevStatePanel"
+	dev_state_panel.position = Vector2(18.0, 72.0)
+	dev_state_panel.custom_minimum_size = Vector2(330.0, 50.0)
+	dev_state_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var dev_panel_style: StyleBoxFlat = StyleBoxFlat.new()
+	dev_panel_style.bg_color = Color(0.01, 0.01, 0.015, 0.72)
+	dev_panel_style.corner_radius_top_left = 6
+	dev_panel_style.corner_radius_top_right = 6
+	dev_panel_style.corner_radius_bottom_left = 6
+	dev_panel_style.corner_radius_bottom_right = 6
+	dev_panel_style.content_margin_left = 12.0
+	dev_panel_style.content_margin_right = 12.0
+	dev_panel_style.content_margin_top = 8.0
+	dev_panel_style.content_margin_bottom = 8.0
+	dev_state_panel.add_theme_stylebox_override("panel", dev_panel_style)
+	add_child(dev_state_panel)
+
+	dev_state_label = Label.new()
+	dev_state_label.name = "DevState"
+	dev_state_label.add_theme_font_size_override("font_size", 17)
+	dev_state_label.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0, 1.0))
+	dev_state_panel.add_child(dev_state_label)
+
+	_update_dev_visibility()
+	_update_dev_state()
 
 	speech_panel = PanelContainer.new()
 	speech_panel.name = "SpeechPanel"
@@ -120,6 +164,11 @@ func is_active() -> bool:
 func is_point_over_choices(screen_position: Vector2) -> bool:
 	if not dialogue_active:
 		return false
+
+	if dev_toggle_button != null and dev_toggle_button.visible:
+		if dev_toggle_button.get_global_rect().has_point(screen_position):
+			return true
+
 	for button: Button in choice_buttons:
 		if button.visible and button.get_global_rect().has_point(screen_position):
 			return true
@@ -135,7 +184,10 @@ func choose_by_number(number: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if not dialogue_active or current_target == null or player == null:
+	if not dialogue_active or player == null:
+		return
+	if current_target == null or not is_instance_valid(current_target):
+		end_dialogue()
 		return
 
 	var distance_to_target: float = player.global_position.distance_to(current_target.global_position)
@@ -201,7 +253,17 @@ func _show_available_choices() -> void:
 		var choice: Dictionary = choice_variant as Dictionary
 		var button: Button = Button.new()
 		button.custom_minimum_size = Vector2(choice_width, 52.0)
-		button.text = _choice_display_text(i, str(choice.get("text", "...")))
+
+		var choice_text: String = str(choice.get("text", "..."))
+		if dev_mode_enabled and current_target.has_method("get_dialogue_choice_debug_effect"):
+			var effect_variant: Variant = current_target.call(
+				"get_dialogue_choice_debug_effect",
+				str(choice.get("id", ""))
+			)
+			if effect_variant is Dictionary:
+				choice_text += _format_dev_effect(effect_variant as Dictionary)
+
+		button.text = _choice_display_text(i, choice_text)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override("font_size", 20)
 
@@ -231,12 +293,81 @@ func _show_available_choices() -> void:
 		choice_buttons.append(button)
 
 	choice_box.show()
+	_update_dev_state()
 
 
 func _choice_display_text(index: int, text: String) -> String:
 	if OS.has_feature("mobile"):
 		return text
 	return "[%d]  %s" % [index + 1, text]
+
+
+func _toggle_dev_mode() -> void:
+	dev_mode_enabled = not dev_mode_enabled
+	dev_toggle_button.text = "DEV: ON" if dev_mode_enabled else "DEV: OFF"
+	_update_dev_visibility()
+
+	if dialogue_active and current_target != null and not response_active:
+		_show_available_choices()
+
+
+func _update_dev_visibility() -> void:
+	if dev_state_panel != null:
+		dev_state_panel.visible = dev_mode_enabled
+
+
+func _update_dev_state() -> void:
+	if not dev_mode_enabled or dev_state_label == null:
+		return
+
+	if current_target == null or not current_target.has_method("get_dialogue_debug_state"):
+		dev_state_label.text = "DEV | параметры недоступны"
+		return
+
+	var state_variant: Variant = current_target.call("get_dialogue_debug_state")
+	if not (state_variant is Dictionary):
+		dev_state_label.text = "DEV | параметры недоступны"
+		return
+
+	var state: Dictionary = state_variant as Dictionary
+	dev_state_label.text = (
+		"DEV | тревога %.1f   злость %.1f   скука %.1f   апатия %.1f"
+		% [
+			float(state.get("anxiety", 0.0)),
+			float(state.get("anger", 0.0)),
+			float(state.get("boredom", 0.0)),
+			float(state.get("apathy", 0.0)),
+		]
+	)
+
+
+func _format_dev_effect(effect: Dictionary) -> String:
+	if effect.is_empty():
+		return "   [DEV: без изменений]"
+
+	var parts: Array[String] = []
+	_append_dev_delta(parts, "тревога", effect.get("anxiety", 0.0))
+	_append_dev_delta(parts, "злость", effect.get("anger", 0.0))
+	_append_dev_delta(parts, "скука", effect.get("boredom", 0.0))
+	_append_dev_delta(parts, "апатия", effect.get("apathy", 0.0))
+
+	var note: String = str(effect.get("note", ""))
+	if not note.is_empty():
+		parts.append(note)
+
+	if parts.is_empty():
+		return "   [DEV: без изменений]"
+
+	return "   [DEV: %s]" % " | ".join(parts)
+
+
+func _append_dev_delta(parts: Array[String], label: String, value_variant: Variant) -> void:
+	var value: float = float(value_variant)
+	if absf(value) < 0.001:
+		return
+
+	var sign_text: String = "+" if value > 0.0 else ""
+	parts.append("%s %s%.1f" % [label, sign_text, value])
 
 
 func _clear_choices() -> void:
@@ -277,6 +408,8 @@ func _on_choice_pressed(index: int) -> void:
 		return
 
 	var result: Dictionary = result_variant as Dictionary
+	_update_dev_state()
+
 	var response: String = str(result.get("response", ""))
 	var should_continue: bool = bool(result.get("continue", false))
 
