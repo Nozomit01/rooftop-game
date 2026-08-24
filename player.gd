@@ -44,6 +44,9 @@ var text_page_index: int = 0
 var message_tween: Tween = null
 var camera_base_position: Vector3 = Vector3.ZERO
 var bob_time: float = 0.0
+var external_control_locked: bool = false
+var external_look_allowed: bool = false
+var locked_mouse_look: bool = false
 
 
 func _ready() -> void:
@@ -66,6 +69,12 @@ func _input(event: InputEvent) -> void:
 		var key_event: InputEventKey = event as InputEventKey
 
 		if key_event.pressed and not key_event.echo:
+			if key_event.keycode == KEY_ESCAPE:
+				var director: Node = get_node_or_null("../PrototypeDirector")
+				if director != null and director.has_method("handle_cancel"):
+					if bool(director.call("handle_cancel")):
+						return
+
 			if dialogue_ui.has_method("is_active") and bool(dialogue_ui.call("is_active")):
 				if key_event.keycode >= KEY_1 and key_event.keycode <= KEY_9:
 					var choice_number: int = int(key_event.keycode - KEY_0)
@@ -80,6 +89,27 @@ func _input(event: InputEvent) -> void:
 				else:
 					Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 				return
+
+	if external_control_locked:
+		if external_look_allowed:
+			if event is InputEventMouseButton:
+				var locked_mouse_button: InputEventMouseButton = event as InputEventMouseButton
+				if locked_mouse_button.button_index == MOUSE_BUTTON_RIGHT:
+					locked_mouse_look = locked_mouse_button.pressed
+			elif event is InputEventMouseMotion and locked_mouse_look:
+				var locked_mouse_motion: InputEventMouseMotion = event as InputEventMouseMotion
+				_rotate_camera(locked_mouse_motion.relative, mouse_sensitivity)
+			elif event is InputEventScreenTouch:
+				var look_touch: InputEventScreenTouch = event as InputEventScreenTouch
+				if look_touch.position.y < get_viewport().get_visible_rect().size.y * 0.58:
+					_handle_screen_touch(look_touch)
+			elif event is InputEventScreenDrag:
+				_handle_screen_drag(event as InputEventScreenDrag)
+		if event is InputEventScreenTouch:
+			var locked_touch: InputEventScreenTouch = event as InputEventScreenTouch
+			if not locked_touch.pressed:
+				_release_look_touch(locked_touch.index)
+		return
 
 	if interface_mode != InterfaceMode.NONE:
 		if event is InputEventScreenTouch:
@@ -152,6 +182,11 @@ func _button_contains_point(button: TouchScreenButton, screen_position: Vector2)
 
 
 func _physics_process(delta: float) -> void:
+	if external_control_locked:
+		_process_locked_movement(delta)
+		_clear_interaction_prompt()
+		return
+
 	if interface_mode != InterfaceMode.NONE:
 		_process_locked_movement(delta)
 		if Input.is_action_just_pressed("interact"):
@@ -216,6 +251,11 @@ func _update_interaction_target() -> void:
 		new_gaze_target = _find_gaze_target(collider)
 		if new_gaze_target == null:
 			new_interactable = _find_interactable(collider)
+
+	if new_interactable == null and new_gaze_target == null:
+		var director: Node = get_node_or_null("../PrototypeDirector")
+		if director != null and director.has_method("get_contextual_interactable"):
+			new_interactable = director.call("get_contextual_interactable", camera) as Node
 
 	current_gaze_target = new_gaze_target
 	_set_current_interactable(new_interactable)
@@ -289,6 +329,8 @@ func start_world_dialogue(target: Node3D) -> void:
 		return
 	if interface_mode != InterfaceMode.NONE:
 		return
+	if external_control_locked:
+		return
 	if dialogue_ui.has_method("start_dialogue"):
 		dialogue_ui.call("start_dialogue", target)
 
@@ -334,6 +376,7 @@ func close_current_interface() -> void:
 
 
 func _set_gameplay_controls_visible(should_show: bool) -> void:
+	should_show = should_show and not external_control_locked
 	jump_button.visible = should_show
 	crosshair.visible = should_show
 	if joystick.has_method("set_input_enabled"):
@@ -346,6 +389,23 @@ func _set_gameplay_controls_visible(should_show: bool) -> void:
 		_clear_interaction_prompt()
 		Input.action_release("jump")
 		Input.action_release("interact")
+
+
+func set_external_control_locked(locked: bool, allow_look: bool = false) -> void:
+	external_control_locked = locked
+	external_look_allowed = locked and allow_look
+	if locked:
+		look_touch_index = -1
+		active_touches.clear()
+		locked_mouse_look = false
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_clear_interaction_prompt()
+		Input.action_release("jump")
+		Input.action_release("interact")
+	else:
+		external_look_allowed = false
+	_set_gameplay_controls_visible(not locked and interface_mode == InterfaceMode.NONE)
 
 
 func show_message(message: String) -> void:

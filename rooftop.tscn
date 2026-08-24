@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://6htxlnl37lst" path="res://girl_controller.gd" id="20_girl_controller"]
 [ext_resource type="Script" uid="uid://rcpkela8gyle" path="res://dialogue_ui.gd" id="21_dialogue_ui"]
 [ext_resource type="Script" uid="uid://bgwqi568yldmj" path="res://girl_animator.gd" id="22_girl_animator"]
+[ext_resource type="Script" uid="uid://pjvu26hx4a4q" path="res://prototype_director.gd" id="23_prototype_director"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rooftop"]
 sky_top_color = Color(0.18, 0.2, 0.28, 1)
@@ -176,6 +177,9 @@ transform = Transform3D(0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 0, 0, 0)
 
 [node name="Animator" type="Node" parent="Girl" unique_id=722785106]
 script = ExtResource("22_girl_animator")
+
+[node name="PrototypeDirector" type="Node" parent="." unique_id=842151691]
+script = ExtResource("23_prototype_director")
 
 [node name="Mobilecontrols" type="CanvasLayer" parent="." unique_id=1077239065]
 layer = 10

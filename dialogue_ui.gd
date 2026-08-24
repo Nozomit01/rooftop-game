@@ -1,13 +1,17 @@
 extends Control
 
+signal choice_committed(choice_id: String, result: Dictionary)
+signal dialogue_closed(target: Node)
+
 @export var choice_width: float = 360.0
 @export var choice_offset: Vector2 = Vector2(70.0, -70.0)
 @export var minimum_response_time: float = 2.8
 @export var maximum_response_time: float = 7.0
 @export var max_dialogue_distance: float = 4.5
+@export var silence_choice_timeout: float = 14.0
 
 @export_category("Developer")
-@export var dev_mode_enabled: bool = true
+@export var dev_mode_enabled: bool = false
 
 var player: CharacterBody3D = null
 var current_target: Node3D = null
@@ -23,6 +27,7 @@ var speech_label: Label
 var dev_toggle_button: Button
 var dev_state_panel: PanelContainer
 var dev_state_label: Label
+var silence_time_left: float = 0.0
 
 
 func _ready() -> void:
@@ -141,6 +146,21 @@ func start_dialogue(target: Node3D) -> void:
 	_show_available_choices()
 
 
+func start_dialogue_with_line(target: Node3D, line: String) -> void:
+	if target == null:
+		return
+	current_target = target
+	dialogue_active = true
+	response_active = false
+	close_after_response = false
+	response_token += 1
+	show()
+	if current_target.has_method("on_dialogue_started"):
+		current_target.call("on_dialogue_started", player)
+	_clear_choices()
+	_show_response(line, true)
+
+
 func end_dialogue() -> void:
 	response_token += 1
 
@@ -155,6 +175,7 @@ func end_dialogue() -> void:
 	_clear_choices()
 	speech_panel.hide()
 	hide()
+	dialogue_closed.emit(previous_target)
 
 
 func is_active() -> bool:
@@ -183,12 +204,18 @@ func choose_by_number(number: int) -> void:
 		_on_choice_pressed(index)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not dialogue_active or player == null:
 		return
 	if current_target == null or not is_instance_valid(current_target):
 		end_dialogue()
 		return
+
+	if not response_active and choice_box.visible:
+		silence_time_left -= delta
+		if silence_time_left <= 0.0:
+			_trigger_silence_choice()
+			return
 
 	var distance_to_target: float = player.global_position.distance_to(current_target.global_position)
 	if distance_to_target > max_dialogue_distance:
@@ -293,6 +320,7 @@ func _show_available_choices() -> void:
 		choice_buttons.append(button)
 
 	choice_box.show()
+	silence_time_left = silence_choice_timeout
 	_update_dev_state()
 
 
@@ -309,6 +337,10 @@ func _toggle_dev_mode() -> void:
 
 	if dialogue_active and current_target != null and not response_active:
 		_show_available_choices()
+
+
+func toggle_dev_mode() -> void:
+	_toggle_dev_mode()
 
 
 func _update_dev_visibility() -> void:
@@ -408,6 +440,7 @@ func _on_choice_pressed(index: int) -> void:
 		return
 
 	var result: Dictionary = result_variant as Dictionary
+	choice_committed.emit(choice_id, result)
 	_update_dev_state()
 
 	var response: String = str(result.get("response", ""))
@@ -460,3 +493,22 @@ func _show_response(text: String, should_continue: bool) -> void:
 			end_dialogue()
 	else:
 		end_dialogue()
+
+
+func _trigger_silence_choice() -> void:
+	if current_target == null or response_active:
+		return
+	var raw_choices: Variant = current_target.call("get_available_dialogue_choices", player)
+	if not (raw_choices is Array):
+		return
+	var choices: Array = raw_choices as Array
+	for index: int in range(choices.size()):
+		if not (choices[index] is Dictionary):
+			continue
+		var choice: Dictionary = choices[index] as Dictionary
+		var choice_id: String = str(choice.get("id", ""))
+		if choice_id.contains("silence"):
+			_on_choice_pressed(index)
+			return
+	# В ветке без явного варианта молчания пауза просто завершает разговор.
+	end_dialogue()

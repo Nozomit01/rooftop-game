@@ -1,5 +1,8 @@
 extends CharacterBody3D
 
+signal state_changed(state: Dictionary)
+signal story_event(event_id: String, data: Dictionary)
+
 @export_category("Hidden State")
 @export var anxiety: float = 0.0
 @export var anger: float = 0.0
@@ -38,6 +41,18 @@ var asked_roof: bool = false
 var asked_edge: bool = false
 var asked_nervous: bool = false
 var first_conversation_finished: bool = false
+var conversation_topics: int = 0
+var final_phase: bool = false
+var function_mode: bool = false
+var asked_presence: bool = false
+var asked_advice: bool = false
+var asked_direct: bool = false
+var asked_history: bool = false
+var asked_algorithm: bool = false
+var asked_late_joke: bool = false
+var asked_promise: bool = false
+var inner_world_returns: int = 0
+var cigarette_offer_resolved: bool = false
 
 var dialogue_player: Node3D = null
 var is_in_dialogue: bool = false
@@ -52,14 +67,21 @@ var behavior_ready: bool = false
 var offscreen_time: float = 0.0
 var time_until_reposition: float = 24.0
 var reposition_requested: bool = false
+var cigarette_visual: MeshInstance3D = null
+var cigarette_active: bool = false
+var cigarette_active_time: float = 0.0
+var cigarette_wait_time: float = 18.0
+var function_face_mask: MeshInstance3D = null
 
 
 func _ready() -> void:
 	call_deferred("_prepare_visual")
 	call_deferred("_place_near_roof_edge")
+	call_deferred("_create_prototype_smoking_visual")
 
 
 func _process(delta: float) -> void:
+	_process_smoking(delta)
 	if not behavior_ready or behavior_player == null:
 		return
 	if is_in_dialogue:
@@ -142,6 +164,29 @@ func on_dialogue_ended() -> void:
 func get_available_dialogue_choices(_player: Node) -> Array[Dictionary]:
 	var choices: Array[Dictionary] = []
 	var game_state: Node = get_node_or_null("/root/GameState")
+
+	if final_phase:
+		choices.append({
+			"id": "final_present",
+			"text": "Я здесь. Можешь ничего не объяснять.",
+		})
+		choices.append({
+			"id": "final_direct",
+			"text": "Скажи прямо: ты собираешься прыгнуть?",
+		})
+		choices.append({
+			"id": "final_ideal_protocol",
+			"text": "Я понял, какие слова тебе нужны. Пойдём вниз вместе.",
+		})
+		choices.append({
+			"id": "final_leave",
+			"text": "Я ухожу.",
+		})
+		choices.append({
+			"id": "final_silence",
+			"text": "...",
+		})
+		return choices
 
 	if dialogue_stage == "intro":
 		choices.append({
@@ -234,11 +279,82 @@ func get_available_dialogue_choices(_player: Node) -> Array[Dictionary]:
 			"text": "Ладно, не буду мешать.",
 		})
 
-	elif dialogue_stage == "pause":
-		if first_conversation_finished:
+	elif dialogue_stage == "middle" or dialogue_stage == "pause":
+		if not asked_presence:
 			choices.append({
-				"id": "pause_nevermind",
-				"text": "Да ничего. Просто так.",
+				"id": "middle_presence",
+				"text": "Можно я просто побуду рядом?",
+			})
+		if not asked_history:
+			choices.append({
+				"id": "middle_history",
+				"text": "Ты всегда сюда приходишь, когда не спится?",
+			})
+		if not asked_direct:
+			choices.append({
+				"id": "middle_direct",
+				"text": "Ты ведь не просто воздухом подышать вышла.",
+			})
+		if not asked_advice:
+			choices.append({
+				"id": "middle_advice",
+				"text": "Тебе надо выспаться и поговорить со специалистом.",
+			})
+		if not asked_algorithm:
+			choices.append({
+				"id": "middle_ideal_answer",
+				"text": "Давай разложим всё по пунктам. Так будет проще.",
+			})
+
+		var director: Node = _get_director()
+		if director != null and director.has_method("player_has_cigarettes"):
+			if not bool(director.call("player_has_cigarettes")) and not cigarette_offer_resolved:
+				choices.append({
+					"id": "middle_take_cigarette",
+					"text": "Она протягивает пачку. Взять сигарету.",
+				})
+				choices.append({
+					"id": "middle_refuse_cigarette",
+					"text": "Отказаться: «Не надо. Я передумал курить».",
+				})
+
+		choices.append({
+			"id": "middle_silence",
+			"text": "...",
+		})
+		if conversation_topics >= 4:
+			choices.append({
+				"id": "middle_pause",
+				"text": "Ладно. Давай немного помолчим.",
+			})
+
+	elif dialogue_stage == "late":
+		if not asked_late_joke:
+			choices.append({
+				"id": "late_joke",
+				"text": "Смешно: я поднялся покурить, а попал на самый длинный перекур в жизни.",
+			})
+		choices.append({
+			"id": "late_listen",
+			"text": "Расскажи хоть что-нибудь. Я послушаю.",
+		})
+		if not asked_promise:
+			choices.append({
+				"id": "late_promise",
+				"text": "Обещай, что сегодня ничего с собой не сделаешь.",
+			})
+		choices.append({
+			"id": "late_ideal_protocol",
+			"text": "Если я буду отвечать правильно, ты ведь уйдёшь отсюда?",
+		})
+		choices.append({
+			"id": "late_silence",
+			"text": "...",
+		})
+		if conversation_topics >= 6:
+			choices.append({
+				"id": "late_wait",
+				"text": "Я останусь до рассвета.",
 			})
 
 	return choices
@@ -280,6 +396,51 @@ func get_dialogue_choice_debug_effect(choice_id: String) -> Dictionary:
 			if opened_with_silence and anxiety < 3.0 and boredom < 2.0:
 				return {"note": "редкая реплика, без изменения параметров"}
 			return {"anxiety": -0.3, "boredom": -0.3}
+
+		"middle_presence":
+			return {"anxiety": -1.4, "anger": -0.4, "boredom": -0.6}
+
+		"middle_history":
+			return {"anxiety": 0.7}
+
+		"middle_direct":
+			return {"anxiety": 3.2, "anger": 0.8}
+
+		"middle_advice":
+			return {"anger": 1.6, "boredom": 2.2}
+
+		"middle_ideal_answer":
+			return {"boredom": 0.8, "apathy": 2.4}
+
+		"middle_take_cigarette":
+			return {"note": "сигарета получена, состояние не меняется"}
+
+		"middle_refuse_cigarette":
+			return {"anxiety": -0.2, "boredom": -0.2}
+
+		"middle_silence":
+			return {"anxiety": -0.7, "boredom": -0.3}
+
+		"late_joke":
+			return {"anxiety": -0.8, "boredom": -0.7}
+
+		"late_listen":
+			return {"anxiety": -1.0, "anger": -0.3}
+
+		"late_promise":
+			return {"anxiety": 3.8, "anger": 1.3}
+
+		"late_ideal_protocol":
+			return {"boredom": 1.0, "apathy": 3.0}
+
+		"late_silence":
+			return {"anxiety": -0.6}
+
+		"final_direct":
+			return {"anxiety": 5.0, "anger": 1.0}
+
+		"final_ideal_protocol":
+			return {"apathy": 4.0}
 
 	return {}
 
@@ -379,6 +540,7 @@ func select_dialogue_choice(choice_id: String, _player: Node) -> Dictionary:
 		"small_view":
 			asked_view = true
 			smalltalk_topics += 1
+			conversation_topics += 1
 			_apply_state_change(-0.5, 0.0, -0.5, 0.0)
 			return {
 				"response": "Ага. Особенно если не смотреть вниз. Там романтики поменьше.",
@@ -388,6 +550,7 @@ func select_dialogue_choice(choice_id: String, _player: Node) -> Dictionary:
 		"small_roof":
 			asked_roof = true
 			smalltalk_topics += 1
+			conversation_topics += 1
 			_apply_state_change(0.8, 0.0, 0.0, 0.0)
 			return {
 				"response": "Иногда. Тут хотя бы никто не спрашивает, почему я молчу.",
@@ -397,6 +560,7 @@ func select_dialogue_choice(choice_id: String, _player: Node) -> Dictionary:
 		"small_edge":
 			asked_edge = true
 			smalltalk_topics += 1
+			conversation_topics += 1
 			_apply_state_change(4.0, 0.5, 0.0, 0.0)
 			return {
 				"response": "Потому что вверх я уже насмотрелась.",
@@ -406,6 +570,7 @@ func select_dialogue_choice(choice_id: String, _player: Node) -> Dictionary:
 		"small_nervous":
 			asked_nervous = true
 			smalltalk_topics += 1
+			conversation_topics += 1
 			_apply_state_change(3.5, 1.2, 0.8, 0.0)
 			return {
 				"response": "Я стою на крыше с незнакомым мужиком под утро. Конечно я образец спокойствия.",
@@ -414,10 +579,15 @@ func select_dialogue_choice(choice_id: String, _player: Node) -> Dictionary:
 
 		"small_silence":
 			smalltalk_topics += 1
+			conversation_topics += 1
 
 			if opened_with_silence and anxiety < 3.0 and boredom < 2.0:
 				if game_state != null and game_state.has_method("mark_rare_line"):
-					game_state.call("mark_rare_line", "first_meeting_quiet")
+					game_state.call(
+						"mark_rare_line",
+						"first_meeting_quiet",
+						"Первая встреча: оба почти ничего не сказали."
+					)
 				opened_with_silence = false
 				return {
 					"response": "Ты забавный. Обычно люди молчат только пока придумывают, что ещё спросить.",
@@ -432,7 +602,7 @@ func select_dialogue_choice(choice_id: String, _player: Node) -> Dictionary:
 
 		"small_stay":
 			first_conversation_finished = true
-			dialogue_stage = "pause"
+			dialogue_stage = "middle"
 
 			if anxiety >= 7.0:
 				return {
@@ -453,17 +623,184 @@ func select_dialogue_choice(choice_id: String, _player: Node) -> Dictionary:
 
 		"small_leave":
 			first_conversation_finished = true
-			dialogue_stage = "pause"
+			dialogue_stage = "middle"
 			return {
 				"response": "М-м. Удачи не потеряться по дороге к двери.",
 				"continue": false,
 			}
 
-		# ---------------- PAUSE ----------------
-		"pause_nevermind":
+		# ---------------- MIDDLE ----------------
+		"middle_presence":
+			asked_presence = true
+			conversation_topics += 1
+			_apply_state_change(-1.4, -0.4, -0.6, 0.0)
 			return {
-				"response": "Очень продуктивно.",
+				"response": "Можно. Только не делай такое лицо, будто сейчас начнёшь меня спасать.",
+				"continue": true,
+			}
+
+		"middle_history":
+			asked_history = true
+			conversation_topics += 1
+			_apply_state_change(0.7, 0.0, 0.0, 0.0)
+			return {
+				"response": "Не всегда. Иногда я не сплю в других местах. Очень разнообразная жизнь.",
+				"continue": true,
+			}
+
+		"middle_direct":
+			asked_direct = true
+			conversation_topics += 1
+			_apply_state_change(3.2, 0.8, 0.0, 0.0)
+			return {
+				"response": "Поздравляю, детектив. Осталось драматично снять очки, которых у тебя нет.",
+				"continue": true,
+			}
+
+		"middle_advice":
+			asked_advice = true
+			conversation_topics += 1
+			_apply_state_change(0.0, 1.6, 2.2, 0.0)
+			return {
+				"response": "Ого. Выспаться и сходить к врачу. Запиши, а то человечество потеряет рецепт.",
+				"continue": true,
+			}
+
+		"middle_ideal_answer":
+			asked_algorithm = true
+			conversation_topics += 1
+			_apply_state_change(0.0, 0.0, 0.8, 2.4)
+			return {
+				"response": "Конечно. Пункт первый: сделать вид, что я таблица. Пункт второй уже не нужен.",
+				"continue": true,
+			}
+
+		"middle_take_cigarette":
+			cigarette_offer_resolved = true
+			conversation_topics += 1
+			var director: Node = _get_director()
+			if director != null and director.has_method("give_player_cigarette"):
+				director.call("give_player_cigarette")
+			return {
+				"response": "Бери. Фильтром вперёд — я всё-таки воспитанный тревожный человек.",
+				"continue": true,
+			}
+
+		"middle_refuse_cigarette":
+			cigarette_offer_resolved = true
+			conversation_topics += 1
+			_apply_state_change(-0.2, 0.0, -0.2, 0.0)
+			return {
+				"response": "Вот это поворот. Пришёл покурить и случайно принял одно здравое решение.",
+				"continue": true,
+			}
+
+		"middle_silence":
+			conversation_topics += 1
+			_apply_state_change(-0.7, 0.0, -0.3, 0.0)
+			return {
+				"response": "Спасибо. Тишину люди обычно портят гораздо быстрее.",
+				"continue": true,
+			}
+
+		"middle_pause":
+			dialogue_stage = "late"
+			return {
+				"response": "Договорились. Это пока лучший твой план.",
 				"continue": false,
+			}
+
+		# ---------------- LATE ----------------
+		"late_joke":
+			asked_late_joke = true
+			conversation_topics += 1
+			_apply_state_change(-0.8, 0.0, -0.7, 0.0)
+			return {
+				"response": "Сервис премиальный. Рассвет входит в стоимость, психологическая травма — бонусом.",
+				"continue": true,
+			}
+
+		"late_listen":
+			conversation_topics += 1
+			_apply_state_change(-1.0, -0.3, 0.0, 0.0)
+			return {
+				"response": "Когда-то я умела рассказывать что-нибудь без мысли, зачем я это рассказываю.",
+				"continue": true,
+			}
+
+		"late_promise":
+			asked_promise = true
+			conversation_topics += 1
+			_apply_state_change(3.8, 1.3, 0.0, 0.0)
+			return {
+				"response": "Чтобы тебе стало спокойнее? Удобная функция у чужих обещаний.",
+				"continue": true,
+			}
+
+		"late_ideal_protocol":
+			conversation_topics += 1
+			_apply_state_change(0.0, 0.0, 1.0, 3.0)
+			return {
+				"response": "Да. Продолжай нажимать правильные кнопки. Наверное, я скоро заработаю.",
+				"continue": true,
+			}
+
+		"late_silence":
+			conversation_topics += 1
+			_apply_state_change(-0.6, 0.0, 0.0, 0.0)
+			return {
+				"response": "Ты всё ещё здесь. Странный человек.",
+				"continue": true,
+			}
+
+		"late_wait":
+			return {
+				"response": "До рассвета недолго. Хотя смотря что считать долгим.",
+				"continue": false,
+			}
+
+		# ---------------- FINAL ----------------
+		"final_present":
+			_apply_state_change(-1.2, 0.0, -0.5, 0.0)
+			return {
+				"response": "Вот это и пугает. Что можно просто быть рядом — и всё равно ничего не изменить.",
+				"continue": false,
+				"event": "human_final",
+				"event_delay": 4.2,
+			}
+
+		"final_direct":
+			_apply_state_change(5.0, 1.0, 0.0, 0.0)
+			return {
+				"response": "Наконец-то вопрос, на который тебе совсем не нужен честный ответ.",
+				"continue": false,
+				"event": "request_jump",
+				"event_delay": 3.8,
+			}
+
+		"final_ideal_protocol":
+			_apply_state_change(0.0, 0.0, 0.0, 4.0)
+			return {
+				"response": "Хорошо. Скажи следующую правильную фразу.",
+				"continue": false,
+				"event": "perfect_resolution",
+				"event_delay": 3.2,
+			}
+
+		"final_leave":
+			return {
+				"response": "Конечно. Дверь там же, где была всё это время.",
+				"continue": false,
+				"event": "request_leave",
+				"event_delay": 3.0,
+			}
+
+		"final_silence":
+			return {
+				"response": "Ладно. Тогда я сама договорю.",
+				"continue": false,
+				"event": "human_final",
+				"event_delay": 3.0,
 			}
 
 	return {
@@ -482,6 +819,144 @@ func _apply_state_change(
 	anger = clampf(anger + anger_delta, 0.0, 100.0)
 	boredom = clampf(boredom + boredom_delta, 0.0, 100.0)
 	apathy = clampf(apathy + apathy_delta, 0.0, 100.0)
+	_update_apathy_visual()
+	state_changed.emit(get_dialogue_debug_state())
+
+
+func apply_external_state_change(
+	anxiety_delta: float,
+	anger_delta: float,
+	boredom_delta: float,
+	apathy_delta: float
+) -> void:
+	_apply_state_change(anxiety_delta, anger_delta, boredom_delta, apathy_delta)
+
+
+func open_with_silence() -> void:
+	opened_with_silence = true
+	if dialogue_stage == "intro":
+		dialogue_stage = "recognition"
+
+
+func begin_final_phase() -> void:
+	final_phase = true
+	dialogue_stage = "final"
+	reposition_requested = true
+
+
+func on_inner_world_return(branch_id: String) -> void:
+	inner_world_returns += 1
+	conversation_topics += 1
+	if branch_id == "function":
+		_apply_state_change(0.0, 0.0, 0.4, 1.8)
+	else:
+		_apply_state_change(-0.6, 0.0, -0.2, 0.0)
+	if dialogue_stage == "middle" and conversation_topics >= 4:
+		dialogue_stage = "late"
+
+
+func set_function_mode(enabled: bool) -> void:
+	function_mode = enabled
+	if enabled:
+		apathy = maxf(apathy, 12.0)
+		_update_apathy_visual()
+		_create_function_face_mask()
+
+
+func debug_raise_states() -> void:
+	_apply_state_change(3.0, 1.0, 1.0, 2.0)
+
+
+func _get_director() -> Node:
+	return get_tree().get_first_node_in_group("prototype_director")
+
+
+func _process_smoking(delta: float) -> void:
+	if cigarette_visual == null:
+		return
+	if cigarette_active:
+		cigarette_active_time -= delta
+		if cigarette_active_time <= 0.0:
+			cigarette_active = false
+			cigarette_visual.hide()
+			_reset_smoking_timer()
+		return
+
+	cigarette_wait_time -= delta
+	if cigarette_wait_time <= 0.0:
+		cigarette_active = true
+		cigarette_active_time = 6.5
+		cigarette_visual.show()
+
+
+func _reset_smoking_timer() -> void:
+	var anxiety_factor: float = clampf(anxiety / 16.0, 0.0, 1.0)
+	var interval: float = lerpf(48.0, 7.5, anxiety_factor)
+	if apathy >= 7.0:
+		interval *= lerpf(1.0, 3.2, clampf((apathy - 7.0) / 8.0, 0.0, 1.0))
+	cigarette_wait_time = randf_range(interval * 0.78, interval * 1.18)
+
+
+func _create_prototype_smoking_visual() -> void:
+	if cigarette_visual != null:
+		return
+	cigarette_visual = MeshInstance3D.new()
+	cigarette_visual.name = "PrototypeCigarette"
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3(0.028, 0.028, 0.22)
+	cigarette_visual.mesh = box
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Color(0.82, 0.78, 0.67, 1.0)
+	material.emission_enabled = true
+	material.emission = Color(0.75, 0.08, 0.02, 1.0)
+	material.emission_energy_multiplier = 0.45
+	cigarette_visual.material_override = material
+	cigarette_visual.position = Vector3(0.0, 1.32, 0.27)
+	cigarette_visual.rotation_degrees = Vector3(76.0, 0.0, 0.0)
+	add_child(cigarette_visual)
+	cigarette_visual.hide()
+	_reset_smoking_timer()
+
+
+func _update_apathy_visual() -> void:
+	var factor: float = clampf(apathy / 14.0, 0.0, 1.0)
+	_update_material_tint_recursive(self, Color.WHITE.lerp(Color(0.46, 0.47, 0.49, 1.0), factor))
+	if apathy >= 7.5:
+		_create_function_face_mask()
+		var mask_factor: float = clampf((apathy - 7.0) / 5.0, 0.18, 1.0)
+		function_face_mask.scale = Vector3(mask_factor, mask_factor, 1.0)
+		function_face_mask.show()
+	elif function_face_mask != null:
+		function_face_mask.hide()
+
+
+func _update_material_tint_recursive(node: Node, tint: Color) -> void:
+	if node is MeshInstance3D and node != cigarette_visual and node != function_face_mask:
+		var mesh_instance: MeshInstance3D = node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			for surface_index: int in range(mesh_instance.mesh.get_surface_count()):
+				var material: Material = mesh_instance.get_active_material(surface_index)
+				if material is BaseMaterial3D:
+					var base_material: BaseMaterial3D = material as BaseMaterial3D
+					base_material.albedo_color = tint
+	for child: Node in node.get_children():
+		_update_material_tint_recursive(child, tint)
+
+
+func _create_function_face_mask() -> void:
+	if function_face_mask != null:
+		return
+	function_face_mask = MeshInstance3D.new()
+	function_face_mask.name = "FunctionFaceMask"
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3(0.30, 0.24, 0.08)
+	function_face_mask.mesh = box
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Color(0.015, 0.012, 0.02, 1.0)
+	material.roughness = 1.0
+	function_face_mask.material_override = material
+	function_face_mask.position = Vector3(0.0, 1.39, 0.19)
+	add_child(function_face_mask)
 
 
 func _prepare_visual() -> void:
